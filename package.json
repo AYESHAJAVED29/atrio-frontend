@@ -1,0 +1,23 @@
+{
+  "name": "atrio-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:merchant": "npm run dev -w apps/merchant-app",
+    "dev:admin": "npm run dev -w apps/admin-app",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.5",
+    "prettier": "^3.0.0",
+    "vitest": "^2.0.0"
+  }
+}
