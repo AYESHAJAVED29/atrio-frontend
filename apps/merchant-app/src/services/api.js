@@ -25,7 +25,7 @@ export async function apiFetch(path, options = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(
-      data.message || data.error || `Request failed (${res.status})`
+      data.message || data.error?.message || data.error || `Request failed (${res.status})`
     );
     err.status = res.status;
     err.data = data;

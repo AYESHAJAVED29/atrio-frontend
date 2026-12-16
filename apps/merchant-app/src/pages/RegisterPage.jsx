@@ -50,7 +50,7 @@ export default function RegisterPage() {
           email: form.email.trim(),
           password: form.password,
           confirmPassword: form.confirmPassword,
-          acceptedTerms: true,
+          termsAccepted: true,
         }),
       });
       navigate('/login', { replace: true, state: { registered: true } });
