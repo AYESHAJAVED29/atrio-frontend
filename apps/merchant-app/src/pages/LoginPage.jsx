@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { apiFetch, storeTokens } from '../services/api.js';
+import { apiFetch, storeTokens, API_BASE_URL } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
 // S1-22 / RA-04 (AAECSB-14): merchant login form. Generic error only,
@@ -49,6 +50,10 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function handleGoogleLogin() {
+    window.location.href = `${API_BASE_URL}/api/auth/google?mode=login`;
   }
 
   return (
@@ -126,6 +131,17 @@ export default function LoginPage() {
                 disabled={submitting}
               >
                 {submitting ? 'Logging in…' : 'Log in'}
+              </button>
+              <div className="auth-divider" aria-hidden="true">
+                <span>Or continue with</span>
+              </div>
+              <button
+                type="button"
+                className="auth-google-button"
+                onClick={handleGoogleLogin}
+              >
+                <img src={googleIcon} alt="" width="18" height="18" />
+                Login with Google
               </button>
             </form>
             <p className="auth-footer">

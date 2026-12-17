@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiFetch } from '../services/api.js';
+import { apiFetch, API_BASE_URL } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
 // S1-10 / RA-01 (AAECSB-11): merchant registration form.
@@ -67,6 +68,16 @@ export default function RegisterPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function handleGoogleRegister() {
+    if (!acceptedTerms) {
+      setErrors({
+        terms: 'You must accept the Terms of Service and Privacy Policy.',
+      });
+      return;
+    }
+    window.location.href = `${API_BASE_URL}/api/auth/google?mode=register&termsAccepted=true`;
   }
 
   return (
@@ -208,6 +219,14 @@ export default function RegisterPage() {
                 disabled={submitting}
               >
                 {submitting ? 'Creating account…' : 'Create account'}
+              </button>
+              <button
+                type="button"
+                className="auth-google-button"
+                onClick={handleGoogleRegister}
+              >
+                <img src={googleIcon} alt="" width="18" height="18" />
+                Sign up with Google
               </button>
             </form>
             <p className="auth-footer">
