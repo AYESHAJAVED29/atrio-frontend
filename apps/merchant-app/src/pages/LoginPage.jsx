@@ -1,3 +1,158 @@
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { apiFetch, storeTokens, API_BASE_URL } from '../services/api.js';
+import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
+import SiteHeader from '../components/SiteHeader.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
+import eyeIcon from '../assets/eye-icon.svg';
+import googleIcon from '../assets/google-icon.svg';
+import './AuthPages.css';
+
+// S1-22 / RA-04 (AAECSB-14): merchant login form. Generic error only,
+// so the form never reveals whether an email is registered.
 export default function LoginPage() {
-  return <h1>Login</h1>;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [theme, setTheme] = useState('light');
+  const [showPassword, setShowPassword] = useState(false);
+
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  function validate() {
+    const next = {};
+    if (!form.email.trim()) next.email = 'Email is required.';
+    if (!form.password) next.password = 'Password is required.';
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setSubmitError('');
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      const data = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: form.email.trim(),
+          password: form.password,
+        }),
+      });
+      storeTokens(data);
+      navigate('/', { replace: true });
+    } catch (err) {
+      setSubmitError(err.message || 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleGoogleLogin() {
+    window.location.href = `${API_BASE_URL}/api/auth/google?mode=login`;
+  }
+
+  return (
+    <div className="auth-page" data-theme={theme}>
+      <SiteHeader
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      />
+      <main className="auth-main">
+        <div className="auth-card">
+          <section className="auth-form-panel">
+            <p className="auth-eyebrow">ATRIO.PK</p>
+            <h1 className="auth-title">Welcome back</h1>
+            <p className="auth-subtitle">
+              Sign in to manage your store, products and orders.
+            </p>
+            {location.state?.registered && (
+              <p className="auth-success">
+                Account created. Please verify your email, then log in.
+              </p>
+            )}
+            <form className="auth-form" onSubmit={onSubmit} noValidate>
+              <div className="auth-field">
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  placeholder="merchant@atrio.pk"
+                />
+                {errors.email && (
+                  <p className="auth-error" role="alert">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+              <div className="auth-field">
+                <label htmlFor="password">Password</label>
+                <div className="auth-input-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={set('password')}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
+                  >
+                    <img src={eyeIcon} alt="" width="16" height="16" />
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="auth-error" role="alert">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+              {submitError && (
+                <p className="auth-submit-error" role="alert">
+                  {submitError}
+                </p>
+              )}
+              <button
+                className="auth-submit"
+                type="submit"
+                disabled={submitting}
+              >
+                {submitting ? 'Logging in…' : 'Log in'}
+              </button>
+              <div className="auth-divider" aria-hidden="true">
+                <span>Or continue with</span>
+              </div>
+              <button
+                type="button"
+                className="auth-google-button"
+                onClick={handleGoogleLogin}
+              >
+                <img src={googleIcon} alt="" width="18" height="18" />
+                Login with Google
+              </button>
+            </form>
+            <p className="auth-footer">
+              New to Atrio?{' '}
+              <Link to="/register">Create your store account</Link>
+            </p>
+          </section>
+          <AuthBrandPanel />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
 }
