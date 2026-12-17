@@ -106,7 +106,7 @@
 
 .auth-field input:focus {
   outline: none;
-  border-color: #111;
+  border-color: #9e2a2b;
 }
 
 .auth-password-toggle {
