@@ -778,3 +778,16 @@
 .auth-page[data-theme='dark'] .site-theme-toggle:active {
   background: #2c2c2c;
 }
+
+/* Footer Terms / Privacy links turn red on hover and click, both modes. */
+.site-footer-bottom a:hover,
+.site-footer-bottom a:active,
+.site-footer-bottom a:focus-visible,
+.auth-page[data-theme='dark'] .site-footer-bottom a:hover,
+.auth-page[data-theme='dark'] .site-footer-bottom a:active,
+.auth-page[data-theme='dark'] .site-footer-bottom a:focus-visible,
+.auth-page[data-theme='dark'] .site-footer-column a:active,
+.auth-page[data-theme='dark'] .auth-footer a:hover,
+.auth-page[data-theme='dark'] .auth-footer a:active {
+  color: #b83b3b;
+}
