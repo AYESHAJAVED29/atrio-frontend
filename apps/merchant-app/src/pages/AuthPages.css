@@ -862,3 +862,53 @@
 .auth-page[data-theme='dark'] .auth-divider::after {
   background: #323232;
 }
+
+/* S1-30 Forgot / Reset password */
+.auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auth-forgot-link,
+.auth-back-link {
+  color: #9e2a2b;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.auth-back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+.auth-forgot-link:hover,
+.auth-back-link:hover,
+.auth-forgot-link:active,
+.auth-back-link:active {
+  color: #9e2a2b;
+  text-decoration: underline;
+}
+.auth-info-box {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid #eae8e5;
+  border-radius: 12px;
+  background: #f4f2ef;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.auth-page[data-theme='dark'] .auth-info-box {
+  border-color: #323232;
+  background: #242424;
+  color: #9b9b9b;
+}
+.auth-page[data-theme='dark'] .auth-forgot-link,
+.auth-page[data-theme='dark'] .auth-back-link {
+  color: #f5f5f5;
+}
+.auth-page[data-theme='dark'] .auth-forgot-link:hover,
+.auth-page[data-theme='dark'] .auth-back-link:hover {
+  color: #b83b3b;
+}

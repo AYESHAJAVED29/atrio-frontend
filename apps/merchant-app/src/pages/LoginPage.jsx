@@ -70,6 +70,11 @@ export default function LoginPage() {
             <p className="auth-subtitle">
               Sign in to manage your store, products and orders.
             </p>
+            {location.state?.passwordReset && (
+              <p className="auth-success">
+                Password reset. Please log in with your new password.
+              </p>
+            )}
             {location.state?.registered && (
               <p className="auth-success">
                 Account created. Please verify your email, then log in.
@@ -93,7 +98,12 @@ export default function LoginPage() {
                 )}
               </div>
               <div className="auth-field">
-                <label htmlFor="password">Password</label>
+                <div className="auth-label-row">
+                  <label htmlFor="password">Password</label>
+                  <Link className="auth-forgot-link" to="/forgot-password">
+                    Forgot password?
+                  </Link>
+                </div>
                 <div className="auth-input-wrap">
                   <input
                     id="password"
