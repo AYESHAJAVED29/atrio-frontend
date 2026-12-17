@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch, storeTokens } from '../services/api.js';
+import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
+import eyeIcon from '../assets/eye-icon.svg';
+import './AuthPages.css';
 
 // S1-22 / RA-04 (AAECSB-14): merchant login form. Generic error only,
 // so the form never reveals whether an email is registered.
@@ -11,6 +14,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
@@ -45,42 +49,77 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Log in to Atrio</h1>
-      {location.state?.registered && (
-        <p>Account created. Please verify your email, then log in.</p>
-      )}
-      <form onSubmit={onSubmit} noValidate>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={form.email}
-            onChange={set('email')}
-            autoComplete="email"
-          />
-          {errors.email && <p role="alert">{errors.email}</p>}
-        </div>
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={form.password}
-            onChange={set('password')}
-            autoComplete="current-password"
-          />
-          {errors.password && <p role="alert">{errors.password}</p>}
-        </div>
-        {submitError && <p role="alert">{submitError}</p>}
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Logging in…' : 'Log in'}
-        </button>
-      </form>
-      <p>
-        New to Atrio? <Link to="/register">Create an account</Link>
-      </p>
+    <main className="auth-page">
+      <div className="auth-card">
+        <section className="auth-form-panel">
+          <p className="auth-eyebrow">ATRIO.PK</p>
+          <h1 className="auth-title">Welcome back</h1>
+          <p className="auth-subtitle">
+            Sign in to manage your store, products and orders.
+          </p>
+          {location.state?.registered && (
+            <p className="auth-success">
+              Account created. Please verify your email, then log in.
+            </p>
+          )}
+          <form className="auth-form" onSubmit={onSubmit} noValidate>
+            <div className="auth-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                value={form.email}
+                onChange={set('email')}
+                autoComplete="email"
+                placeholder="merchant@atrio.pk"
+              />
+              {errors.email && (
+                <p className="auth-error" role="alert">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+            <div className="auth-field">
+              <label htmlFor="password">Password</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.password}
+                  onChange={set('password')}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <img src={eyeIcon} alt="" width="16" height="16" />
+                </button>
+              </div>
+              {errors.password && (
+                <p className="auth-error" role="alert">
+                  {errors.password}
+                </p>
+              )}
+            </div>
+            {submitError && (
+              <p className="auth-submit-error" role="alert">
+                {submitError}
+              </p>
+            )}
+            <button className="auth-submit" type="submit" disabled={submitting}>
+              {submitting ? 'Logging in…' : 'Log in'}
+            </button>
+          </form>
+          <p className="auth-footer">
+            New to Atrio? <Link to="/register">Create your store account</Link>
+          </p>
+        </section>
+        <AuthBrandPanel />
+      </div>
     </main>
   );
 }
