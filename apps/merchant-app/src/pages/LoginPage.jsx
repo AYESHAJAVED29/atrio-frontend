@@ -45,8 +45,8 @@ export default function LoginPage() {
       });
       storeTokens(data);
       navigate('/', { replace: true });
-    } catch {
-      setSubmitError('Invalid email or password.');
+    } catch (err) {
+      setSubmitError(err.message || 'Invalid email or password.');
     } finally {
       setSubmitting(false);
     }
