@@ -105,9 +105,8 @@
 }
 
 .auth-field input:focus {
-  outline: 2px solid #9e2a2b;
-  outline-offset: 1px;
-  border-color: #9e2a2b;
+  outline: none;
+  border-color: #111;
 }
 
 .auth-password-toggle {

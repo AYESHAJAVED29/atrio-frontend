@@ -84,6 +84,7 @@ export default function RegisterPage() {
                 <label htmlFor="name">Full Name</label>
                 <input
                   id="name"
+                  type="text"
                   value={form.name}
                   onChange={set('name')}
                   autoComplete="name"
