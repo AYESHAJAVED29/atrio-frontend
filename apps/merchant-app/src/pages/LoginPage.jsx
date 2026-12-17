@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch, storeTokens } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
+import SiteHeader from '../components/SiteHeader.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
 import './AuthPages.css';
 
@@ -49,77 +51,88 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <section className="auth-form-panel">
-          <p className="auth-eyebrow">ATRIO.PK</p>
-          <h1 className="auth-title">Welcome back</h1>
-          <p className="auth-subtitle">
-            Sign in to manage your store, products and orders.
-          </p>
-          {location.state?.registered && (
-            <p className="auth-success">
-              Account created. Please verify your email, then log in.
+    <div className="auth-page">
+      <SiteHeader />
+      <main className="auth-main">
+        <div className="auth-card">
+          <section className="auth-form-panel">
+            <p className="auth-eyebrow">ATRIO.PK</p>
+            <h1 className="auth-title">Welcome back</h1>
+            <p className="auth-subtitle">
+              Sign in to manage your store, products and orders.
             </p>
-          )}
-          <form className="auth-form" onSubmit={onSubmit} noValidate>
-            <div className="auth-field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                type="email"
-                value={form.email}
-                onChange={set('email')}
-                autoComplete="email"
-                placeholder="merchant@atrio.pk"
-              />
-              {errors.email && (
-                <p className="auth-error" role="alert">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-            <div className="auth-field">
-              <label htmlFor="password">Password</label>
-              <div className="auth-input-wrap">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={form.password}
-                  onChange={set('password')}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  className="auth-password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  <img src={eyeIcon} alt="" width="16" height="16" />
-                </button>
-              </div>
-              {errors.password && (
-                <p className="auth-error" role="alert">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-            {submitError && (
-              <p className="auth-submit-error" role="alert">
-                {submitError}
+            {location.state?.registered && (
+              <p className="auth-success">
+                Account created. Please verify your email, then log in.
               </p>
             )}
-            <button className="auth-submit" type="submit" disabled={submitting}>
-              {submitting ? 'Logging in…' : 'Log in'}
-            </button>
-          </form>
-          <p className="auth-footer">
-            New to Atrio? <Link to="/register">Create your store account</Link>
-          </p>
-        </section>
-        <AuthBrandPanel />
-      </div>
-    </main>
+            <form className="auth-form" onSubmit={onSubmit} noValidate>
+              <div className="auth-field">
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  placeholder="merchant@atrio.pk"
+                />
+                {errors.email && (
+                  <p className="auth-error" role="alert">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+              <div className="auth-field">
+                <label htmlFor="password">Password</label>
+                <div className="auth-input-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={set('password')}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
+                  >
+                    <img src={eyeIcon} alt="" width="16" height="16" />
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="auth-error" role="alert">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+              {submitError && (
+                <p className="auth-submit-error" role="alert">
+                  {submitError}
+                </p>
+              )}
+              <button
+                className="auth-submit"
+                type="submit"
+                disabled={submitting}
+              >
+                {submitting ? 'Logging in…' : 'Log in'}
+              </button>
+            </form>
+            <p className="auth-footer">
+              New to Atrio?{' '}
+              <Link to="/register">Create your store account</Link>
+            </p>
+          </section>
+          <AuthBrandPanel />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

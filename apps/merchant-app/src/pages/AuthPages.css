@@ -4,10 +4,7 @@
 .auth-page {
   min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 56px 24px;
-  box-sizing: border-box;
+  flex-direction: column;
   background: #faf8f7;
   font-family:
     Inter,
@@ -16,6 +13,15 @@
     'Segoe UI',
     sans-serif;
   color: #111;
+}
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+  box-sizing: border-box;
 }
 
 .auth-card {
@@ -81,9 +87,7 @@
   position: relative;
 }
 
-.auth-field input[type='text'],
-.auth-field input[type='email'],
-.auth-field input[type='password'] {
+.auth-field input:not([type='checkbox']) {
   width: 100%;
   height: 42.3px;
   padding: 0 14px;
@@ -275,9 +279,31 @@
 }
 
 @media (max-width: 820px) {
-  .auth-page {
+  .auth-main {
     padding: 24px 16px;
     align-items: flex-start;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-footer-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .site-footer-bottom {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+    box-sizing: border-box;
   }
 
   .auth-card {
@@ -291,4 +317,175 @@
   .auth-form-panel {
     padding: 32px 24px;
   }
+}
+
+/* Figma top navigation bar (8:2) and multi-column footer (8:94). */
+
+.site-header {
+  height: 65px;
+  border-bottom: 1px solid #eae8e6;
+  background: rgb(255 255 255 / 95%);
+}
+
+.site-header-inner {
+  max-width: 1216px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.site-logo span {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.66px;
+  color: #9e2a2b;
+}
+
+.site-nav {
+  display: flex;
+  gap: 28px;
+}
+
+.site-nav a {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #52525b;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav a:hover,
+.site-footer a:hover {
+  color: #111;
+}
+
+.site-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-theme-toggle {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.site-login-link {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #18181b;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-get-started {
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-footer {
+  border-top: 1px solid #eae8e6;
+  background: rgb(255 255 255 / 80%);
+}
+
+.site-footer-inner {
+  max-width: 1216px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.site-footer-top {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #eae8e6;
+}
+
+.site-socials {
+  display: flex;
+  gap: 16px;
+}
+
+.site-socials a {
+  width: 31px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.site-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  padding: 40px 0 48px;
+}
+
+.site-footer-column h2 {
+  margin: 0 0 16px;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111;
+}
+
+.site-footer-column ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.site-footer-column a {
+  font-size: 13px;
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.site-footer-bottom {
+  min-height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eae8e6;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.site-footer-bottom p {
+  margin: 8px 0;
+}
+
+.site-footer-bottom a {
+  color: #6b7280;
 }

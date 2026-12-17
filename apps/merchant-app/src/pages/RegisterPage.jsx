@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
+import SiteHeader from '../components/SiteHeader.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
 import './AuthPages.css';
 
@@ -67,140 +69,150 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <section className="auth-form-panel">
-          <p className="auth-eyebrow">ATRIO.PK</p>
-          <h1 className="auth-title">Create your store account</h1>
-          <p className="auth-subtitle">
-            Generate your complete online store from a single prompt.
-          </p>
-          <form className="auth-form" onSubmit={onSubmit} noValidate>
-            <div className="auth-field">
-              <label htmlFor="name">Full Name</label>
-              <input
-                id="name"
-                value={form.name}
-                onChange={set('name')}
-                autoComplete="name"
-                placeholder="Aila Arshad"
-              />
-              {errors.name && (
-                <p className="auth-error" role="alert">
-                  {errors.name}
-                </p>
-              )}
-            </div>
-            <div className="auth-field">
-              <label htmlFor="email">Email Address</label>
-              <input
-                id="email"
-                type="email"
-                value={form.email}
-                onChange={set('email')}
-                autoComplete="email"
-                placeholder="merchant@atrio.pk"
-              />
-              {errors.email && (
-                <p className="auth-error" role="alert">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-            <div className="auth-field">
-              <label htmlFor="password">Password</label>
-              <div className="auth-input-wrap">
+    <div className="auth-page">
+      <SiteHeader />
+      <main className="auth-main">
+        <div className="auth-card">
+          <section className="auth-form-panel">
+            <p className="auth-eyebrow">ATRIO.PK</p>
+            <h1 className="auth-title">Create your store account</h1>
+            <p className="auth-subtitle">
+              Generate your complete online store from a single prompt.
+            </p>
+            <form className="auth-form" onSubmit={onSubmit} noValidate>
+              <div className="auth-field">
+                <label htmlFor="name">Full Name</label>
                 <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={form.password}
-                  onChange={set('password')}
-                  autoComplete="new-password"
-                  aria-describedby="password-hint"
-                  placeholder="Create a strong password"
+                  id="name"
+                  value={form.name}
+                  onChange={set('name')}
+                  autoComplete="name"
+                  placeholder="Aila Arshad"
                 />
-                <button
-                  type="button"
-                  className="auth-password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  <img src={eyeIcon} alt="" width="16" height="16" />
-                </button>
+                {errors.name && (
+                  <p className="auth-error" role="alert">
+                    {errors.name}
+                  </p>
+                )}
               </div>
-              <p className="auth-hint" id="password-hint">
-                At least 10 characters.
-              </p>
-              {errors.password && (
-                <p className="auth-error" role="alert">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-            <div className="auth-field">
-              <label htmlFor="confirmPassword">Confirm Password</label>
-              <div className="auth-input-wrap">
+              <div className="auth-field">
+                <label htmlFor="email">Email Address</label>
                 <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={form.confirmPassword}
-                  onChange={set('confirmPassword')}
-                  autoComplete="new-password"
-                  placeholder="Repeat your password"
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  placeholder="merchant@atrio.pk"
                 />
-                <button
-                  type="button"
-                  className="auth-password-toggle"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={
-                    showConfirmPassword
-                      ? 'Hide confirm password'
-                      : 'Show confirm password'
-                  }
-                >
-                  <img src={eyeIcon} alt="" width="16" height="16" />
-                </button>
+                {errors.email && (
+                  <p className="auth-error" role="alert">
+                    {errors.email}
+                  </p>
+                )}
               </div>
-              {errors.confirmPassword && (
-                <p className="auth-error" role="alert">
-                  {errors.confirmPassword}
+              <div className="auth-field">
+                <label htmlFor="password">Password</label>
+                <div className="auth-input-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={set('password')}
+                    autoComplete="new-password"
+                    aria-describedby="password-hint"
+                    placeholder="Create a strong password"
+                  />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
+                  >
+                    <img src={eyeIcon} alt="" width="16" height="16" />
+                  </button>
+                </div>
+                <p className="auth-hint" id="password-hint">
+                  At least 10 characters.
+                </p>
+                {errors.password && (
+                  <p className="auth-error" role="alert">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+              <div className="auth-field">
+                <label htmlFor="confirmPassword">Confirm Password</label>
+                <div className="auth-input-wrap">
+                  <input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={form.confirmPassword}
+                    onChange={set('confirmPassword')}
+                    autoComplete="new-password"
+                    placeholder="Repeat your password"
+                  />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
+                  >
+                    <img src={eyeIcon} alt="" width="16" height="16" />
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="auth-error" role="alert">
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="auth-terms">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  />
+                  <span>
+                    By continuing, you agree to Atrio&apos;s{' '}
+                    <strong>Terms of Service</strong> and{' '}
+                    <strong>Privacy Policy</strong>.
+                  </span>
+                </label>
+                {errors.terms && (
+                  <p className="auth-error" role="alert">
+                    {errors.terms}
+                  </p>
+                )}
+              </div>
+              {submitError && (
+                <p className="auth-submit-error" role="alert">
+                  {submitError}
                 </p>
               )}
-            </div>
-            <div>
-              <label className="auth-terms">
-                <input
-                  type="checkbox"
-                  checked={acceptedTerms}
-                  onChange={(e) => setAcceptedTerms(e.target.checked)}
-                />
-                <span>
-                  By continuing, you agree to Atrio&apos;s{' '}
-                  <strong>Terms of Service</strong> and{' '}
-                  <strong>Privacy Policy</strong>.
-                </span>
-              </label>
-              {errors.terms && (
-                <p className="auth-error" role="alert">
-                  {errors.terms}
-                </p>
-              )}
-            </div>
-            {submitError && (
-              <p className="auth-submit-error" role="alert">
-                {submitError}
-              </p>
-            )}
-            <button className="auth-submit" type="submit" disabled={submitting}>
-              {submitting ? 'Creating account…' : 'Create account'}
-            </button>
-          </form>
-          <p className="auth-footer">
-            Already have an account? <Link to="/login">Log in</Link>
-          </p>
-        </section>
-        <AuthBrandPanel />
-      </div>
-    </main>
+              <button
+                className="auth-submit"
+                type="submit"
+                disabled={submitting}
+              >
+                {submitting ? 'Creating account…' : 'Create account'}
+              </button>
+            </form>
+            <p className="auth-footer">
+              Already have an account? <Link to="/login">Log in</Link>
+            </p>
+          </section>
+          <AuthBrandPanel />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
