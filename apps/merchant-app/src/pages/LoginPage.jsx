@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [theme, setTheme] = useState('light');
   const [showPassword, setShowPassword] = useState(false);
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
@@ -51,8 +52,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <SiteHeader />
+    <div className="auth-page" data-theme={theme}>
+      <SiteHeader
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
