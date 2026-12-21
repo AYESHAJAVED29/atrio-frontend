@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import logoMark from '../assets/atrio-logo-mark.svg';
 import sunIcon from '../assets/sun-icon.svg';
@@ -14,6 +15,8 @@ const NAV_LINKS = [
 
 // Top navigation bar from the Figma Auth screens design.
 export default function SiteHeader({ theme, onToggleTheme }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -21,9 +24,16 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           <img src={logoMark} alt="" width="32" height="26" />
           <span>Atrio</span>
         </Link>
-        <nav className="site-nav" aria-label="Primary">
+        <nav
+          className={`site-nav${menuOpen ? ' site-nav-open' : ''}`}
+          aria-label="Primary"
+        >
           {NAV_LINKS.map((link) => (
-            <a key={link} href={`#${link.toLowerCase().replaceAll(' ', '-')}`}>
+            <a
+              key={link}
+              href={`#${link.toLowerCase().replaceAll(' ', '-')}`}
+              onClick={() => setMenuOpen(false)}
+            >
               {link}
             </a>
           ))}
@@ -53,6 +63,17 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           <Link className="site-get-started" to="/register">
             Get started
           </Link>
+          <button
+            type="button"
+            className="site-menu-toggle"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
       </div>
     </header>
