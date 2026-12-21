@@ -1056,3 +1056,51 @@
     gap: 24px 14px;
   }
 }
+
+/*
+ * Phone header navigation: all options stay reachable.
+ * The nav moves to its own full-width row under logo/actions and
+ * scrolls sideways inside that row only, so the page itself never
+ * scrolls horizontally. (The old display:none rule was overridden
+ * by the later base .site-nav rule, leaving links cut off.)
+ */
+@media (max-width: 820px) {
+  .site-header {
+    height: auto;
+  }
+
+  .site-header-inner {
+    height: auto;
+    min-height: 65px;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .site-nav {
+    order: 3;
+    flex: 1 1 100%;
+    display: flex;
+    gap: 24px;
+    max-width: 100%;
+    padding: 12px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-top: 1px solid #eae8e6;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    flex: none;
+    padding: 6px 2px;
+    white-space: nowrap;
+  }
+
+  .auth-page[data-theme='dark'] .site-nav {
+    border-top-color: #2c2c2c;
+  }
+}
