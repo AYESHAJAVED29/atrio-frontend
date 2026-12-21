@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useTheme from '../hooks/useTheme.js';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -15,7 +16,7 @@ export default function ForgotPasswordPage() {
   const [submitError, setSubmitError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [theme, setTheme] = useState('light');
+  const { theme, toggleTheme } = useTheme();
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -51,10 +52,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth-page" data-theme={theme}>
-      <SiteHeader
-        theme={theme}
-        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      />
+      <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">

@@ -1,0 +1,99 @@
+/*
+ * Merchant-app base styles: responsive on phones, no horizontal scroll,
+ * and the site's own light/dark choice is respected even when the phone
+ * itself is in dark mode (color-scheme stops browser forced darkening).
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: #fbf9f9;
+  color: #111;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+html[data-theme='dark'] body {
+  background: #111;
+  color: #f5f5f5;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+input,
+button,
+select,
+textarea {
+  max-width: 100%;
+  font: inherit;
+}
+
+/* Protected home shell (MainLayout) follows the same saved theme. */
+.app-shell {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: #fbf9f9;
+  color: #111;
+}
+
+html[data-theme='dark'] .app-shell {
+  background: #111;
+  color: #f5f5f5;
+}
+
+.app-header {
+  padding: 18px 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.app-main {
+  width: 100%;
+  max-width: 1216px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.app-home-title {
+  margin: 0;
+  font-size: clamp(28px, 8vw, 44px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .app-header {
+    padding: 16px;
+  }
+
+  .app-main {
+    padding: 20px 16px;
+  }
+}
