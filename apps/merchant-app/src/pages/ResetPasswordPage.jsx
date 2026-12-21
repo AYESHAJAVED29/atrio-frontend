@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useTheme from '../hooks/useTheme.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -17,7 +18,7 @@ export default function ResetPasswordPage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [theme, setTheme] = useState('light');
+  const { theme, toggleTheme } = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -97,10 +98,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="auth-page" data-theme={theme}>
-      <SiteHeader
-        theme={theme}
-        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      />
+      <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
