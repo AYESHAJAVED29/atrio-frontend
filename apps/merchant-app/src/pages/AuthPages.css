@@ -1457,7 +1457,6 @@
 
 /* Figma forgot-password frame (11-2), scoped so Login/Register are unchanged. */
 .forgot-page {
-  background: linear-gradient(180deg, #fdf3f1 0%, #fbeae7 45%, #f7e3df 100%);
   color: #141414;
 }
 .forgot-page .auth-main { padding: 74px 24px 84px; }
@@ -1569,7 +1568,7 @@
   font-size: 12px;
   letter-spacing: 0.22em;
 }
-.forgot-page[data-theme='dark'] { background: #111; color: #f5f5f5; }
+.forgot-page[data-theme='dark'] { color: #f5f5f5; }
 .forgot-page[data-theme='dark'] .auth-brand { background: #242424; }
 .forgot-page[data-theme='dark'] .forgot-info-box {
   border-color: #323232;
@@ -1593,7 +1592,6 @@
 /* Active Sessions (S1-35 / RA-07), scoped to .sessions-page in the Figma
    auth theme; Login/Register/Forgot unchanged. */
 .sessions-page {
-  background: linear-gradient(180deg, #fdf3f1 0%, #fbeae7 45%, #f7e3df 100%);
   color: #141414;
 }
 .sessions-page .auth-main { padding: 74px 24px 84px; }
@@ -1775,7 +1773,7 @@
 .sessions-modal-cancel { border: 1px solid #e3dad4; background: #fff; color: #141414; }
 .sessions-modal-confirm { border: 0; background: #b42318; color: #fff; }
 .sessions-modal-confirm:hover { background: #9e2a2b; }
-.sessions-page[data-theme='dark'] { background: #111; color: #f5f5f5; }
+.sessions-page[data-theme='dark'] { color: #f5f5f5; }
 .sessions-page[data-theme='dark'] .auth-brand { background: #242424; }
 .sessions-page[data-theme='dark'] .session-item { border-color: #323232; background: #1c1c1c; }
 .sessions-page[data-theme='dark'] .session-item.is-current { background: #2a1a18; }
