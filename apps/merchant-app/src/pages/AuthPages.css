@@ -1455,6 +1455,141 @@
   }
 }
 
+/* Figma forgot-password frame (11-2), scoped so Login/Register are unchanged. */
+.forgot-page {
+  background: linear-gradient(180deg, #fdf3f1 0%, #fbeae7 45%, #f7e3df 100%);
+  color: #141414;
+}
+.forgot-page .auth-main { padding: 74px 24px 84px; }
+.forgot-page .auth-card {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgb(90 30 25 / 14%), 0 2px 8px rgb(90 30 25 / 6%);
+}
+.forgot-page .auth-form-panel { padding: 46px; }
+.forgot-page .auth-back-link {
+  margin-bottom: 30px;
+  color: #3d3835;
+  font-size: 14px;
+}
+.forgot-page .auth-eyebrow {
+  margin-bottom: 14px;
+  color: #b42318;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+}
+.forgot-page .auth-title { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; }
+.forgot-page .auth-subtitle {
+  margin-top: 14px;
+  color: #6e6864;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.forgot-page .auth-form { margin-top: 30px; gap: 18px; }
+.forgot-page .auth-field label { margin-bottom: 8px; font-size: 13.5px; font-weight: 600; }
+.forgot-page .auth-field input:not([type='checkbox']) {
+  max-width: 360px;
+  height: 50px;
+  padding: 0 16px;
+  border-color: #e3dad4;
+  border-radius: 11px;
+  font-size: 15px;
+}
+.forgot-page .auth-field input::placeholder { color: #a89f99; }
+.forgot-page .auth-field input:focus {
+  border-color: #b42318;
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 12%);
+}
+.forgot-page .auth-submit {
+  max-width: 360px;
+  height: 50px;
+  border-radius: 11px;
+  background: #141414;
+  font-size: 15.5px;
+}
+.forgot-info-box {
+  display: flex;
+  gap: 12px;
+  max-width: 360px;
+  margin-top: 26px;
+  padding: 16px 18px;
+  border-color: #f3e8d3;
+  background: #fdf8ef;
+  color: #5c554f;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.forgot-info-box p { margin: 0; }
+.forgot-info-box strong { color: #141414; }
+.forgot-info-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.6px solid #c9a24b;
+  border-radius: 50%;
+  color: #a9822e;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.forgot-page .auth-footer {
+  max-width: 360px;
+  margin-top: 28px;
+  color: #6e6864;
+  font-size: 14px;
+}
+.forgot-page .auth-footer a { color: #b42318; }
+.forgot-page .auth-brand {
+  padding: 46px;
+  border-left-color: #f0e6de;
+  background: #fbf6f1;
+}
+.forgot-page .auth-brand-copy { margin: 38px 0 auto; padding: 0; }
+.forgot-page .auth-brand-heading { font-size: 27px; line-height: 1.28; }
+.forgot-page .auth-brand-features { margin-top: 30px; gap: 20px; }
+.forgot-page .auth-brand-features li {
+  align-items: flex-start;
+  color: #3d3835;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.forgot-page .auth-brand-features img {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+.forgot-page .auth-brand-footer {
+  padding-top: 44px;
+  color: #a89f99;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+}
+.forgot-page[data-theme='dark'] { background: #111; color: #f5f5f5; }
+.forgot-page[data-theme='dark'] .auth-brand { background: #242424; }
+.forgot-page[data-theme='dark'] .forgot-info-box {
+  border-color: #323232;
+  background: #242424;
+  color: #9b9b9b;
+}
+.forgot-page[data-theme='dark'] .forgot-info-box strong { color: #f5f5f5; }
+@media (max-width: 820px) {
+  .forgot-page .auth-main { padding: 36px 16px 48px; }
+  .forgot-page .auth-form-panel { padding: 34px 24px 30px; }
+  .forgot-page .auth-field input:not([type='checkbox']),
+  .forgot-page .auth-submit,
+  .forgot-info-box,
+  .forgot-page .auth-footer { max-width: none; }
+}
+@media (max-width: 520px) {
+  .forgot-page .auth-form-panel { padding: 32px 24px; }
+  .forgot-page .auth-title { font-size: 27px; }
+}
+
 /* Active Sessions (S1-35 / RA-07), scoped to .sessions-page in the Figma
    auth theme; Login/Register/Forgot unchanged. */
 .sessions-page {
