@@ -6,6 +6,7 @@ import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from '../pages/ResetPasswordPage.jsx';
+import ActiveSessionsPage from '../pages/ActiveSessionsPage.jsx';
 export default function AppRoutes() {
   return (
     <Routes>
@@ -13,6 +14,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/active-sessions" element={<ActiveSessionsPage />} />
       <Route element={<MainLayout />}>
         <Route
           path="/"
