@@ -51,13 +51,13 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page forgot-page" data-theme={theme}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
             <Link className="auth-back-link" to="/login">
-              ← Back to login
+              ‹ Back to login
             </Link>
             <p className="auth-eyebrow">ACCOUNT RECOVERY</p>
             <h1 className="auth-title">Reset your password</h1>
@@ -100,10 +100,16 @@ export default function ForgotPasswordPage() {
                 {submitting ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
-            <p className="auth-info-box">
-              Didn&apos;t receive an email? Check your spam folder or verify you
-              used the email registered with your storefront.
-            </p>
+            <div className="auth-info-box forgot-info-box">
+              <span className="forgot-info-icon" aria-hidden="true">
+                i
+              </span>
+              <p>
+                <strong>Didn&apos;t receive an email?</strong> Check your spam
+                folder or verify you used the email registered with your
+                storefront.
+              </p>
+            </div>
             <p className="auth-footer">
               Remembered your password? <Link to="/login">Log in</Link>
             </p>
