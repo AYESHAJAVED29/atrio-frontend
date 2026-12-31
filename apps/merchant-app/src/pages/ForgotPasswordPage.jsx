@@ -41,6 +41,7 @@ export default function ForgotPasswordPage() {
         data?.message ||
           'If an account exists for this email, a password reset link has been sent.'
       );
+      setEmail('');
     } catch (err) {
       setSubmitError(
         err.message || 'Could not send reset link. Please try again.'
@@ -65,11 +66,6 @@ export default function ForgotPasswordPage() {
               Enter the email address associated with your Atrio store and
               we&apos;ll send you a secure reset link.
             </p>
-            {success && (
-              <p className="auth-success" role="status">
-                {success}
-              </p>
-            )}
             <form className="auth-form" onSubmit={onSubmit} noValidate>
               <div className={`auth-field${error ? ' has-error' : ''}`}>
                 <label htmlFor="email">Email</label>
@@ -87,6 +83,11 @@ export default function ForgotPasswordPage() {
                   </p>
                 )}
               </div>
+              {success && (
+                <p className="auth-success forgot-success" role="status">
+                  {success}
+                </p>
+              )}
               {submitError && (
                 <p className="auth-submit-error" role="alert">
                   {submitError}
