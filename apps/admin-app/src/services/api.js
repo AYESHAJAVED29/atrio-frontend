@@ -1,12 +1,91 @@
-// API client placeholder. Base URL from env; contract: backend docs/contracts/.
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+// API client. Base URL from env; contract: backend docs/contracts/auth.md.
+// VITE_API_BASE_URL may be the host (http://localhost:5000) or include /api.
+const RAW_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+export const API_BASE_URL = RAW_BASE.replace(/\/api\/?$/, '');
+
+// Admin session keys are separate from the merchant app session keys.
+const ACCESS_KEY = 'atrio_admin_access_token';
+const REFRESH_KEY = 'atrio_admin_refresh_token';
+const USER_KEY = 'atrio_admin_user';
+const ENROLMENT_KEY = 'atrio_admin_enrolment_token';
+const PENDING_KEY = 'atrio_admin_pending_login';
+
+export function storeAdminSession({ accessToken, refreshToken, user } = {}) {
+  if (accessToken) localStorage.setItem(ACCESS_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  sessionStorage.removeItem(PENDING_KEY);
+  sessionStorage.removeItem(ENROLMENT_KEY);
+}
+export function getAdminAccessToken() {
+  return localStorage.getItem(ACCESS_KEY);
+}
+export function getAdminUser() {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY));
+  } catch {
+    return null;
+  }
+}
+export function clearAdminSession() {
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(PENDING_KEY);
+  sessionStorage.removeItem(ENROLMENT_KEY);
+}
+// First-time 2FA enrolment token (10 min, single purpose) — session only.
+export function storeEnrolmentToken(token) {
+  if (token) sessionStorage.setItem(ENROLMENT_KEY, token);
+}
+export function getEnrolmentToken() {
+  return sessionStorage.getItem(ENROLMENT_KEY);
+}
+// Email/password held only in sessionStorage between password and code steps,
+// because POST /api/admin/auth/login needs them again with totpCode/recoveryCode.
+export function storePendingLogin(email, password) {
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email, password }));
+}
+export function getPendingLogin() {
+  try {
+    return JSON.parse(sessionStorage.getItem(PENDING_KEY));
+  } catch {
+    return null;
+  }
+}
+
 export async function apiFetch(path, options = {}) {
+  const token = options.token ?? getAdminAccessToken();
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
     ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
   });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(
+      data.error?.message || data.message || `Request failed (${res.status})`
+    );
+    err.status = res.status;
+    err.code = data.error?.code;
+    err.retryAfterSeconds =
+      data.error?.retryAfterSeconds ??
+      (Number(res.headers.get('Retry-After')) || undefined);
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+// POST /api/admin/auth/login { email, password, totpCode?, recoveryCode? }
+export function adminLogin(body) {
+  return apiFetch('/api/admin/auth/login', {
+    method: 'POST',
+    token: null,
+    body: JSON.stringify(body),
+  });
 }
