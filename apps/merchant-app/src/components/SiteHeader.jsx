@@ -6,12 +6,12 @@ import sunIcon from '../assets/sun-icon.svg';
 import moonIcon from '../assets/moon-icon.svg';
 
 const NAV_LINKS = [
-  'Features',
-  'Storefronts',
-  'How it works',
-  'Pricing',
-  'Help',
-  'About',
+  { label: 'Features', to: '/#features' },
+  { label: 'Storefronts', to: '/#storefronts' },
+  { label: 'How it works', to: '/#how-it-works' },
+  { label: 'Pricing', to: '/pricing' },
+  { label: 'Help', to: '/help' },
+  { label: 'About', to: '/about' },
 ];
 
 // Top navigation bar from the Figma Auth screens design.
@@ -21,7 +21,7 @@ export default function SiteHeader({ theme, onToggleTheme }) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link className="site-logo" to="/login" aria-label="Atrio home">
+        <Link className="site-logo" to="/" aria-label="Atrio home">
           <Logo />
         </Link>
         <nav
@@ -29,13 +29,13 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           aria-label="Primary"
         >
           {NAV_LINKS.map((link) => (
-            <a
-              key={link}
-              href={`#${link.toLowerCase().replaceAll(' ', '-')}`}
+            <Link
+              key={link.label}
+              to={link.to}
               onClick={() => setMenuOpen(false)}
             >
-              {link}
-            </a>
+              {link.label}
+            </Link>
           ))}
         </nav>
         <div className="site-header-actions">

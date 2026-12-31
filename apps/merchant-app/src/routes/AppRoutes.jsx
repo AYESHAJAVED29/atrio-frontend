@@ -1,7 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
-import MainLayout from '../layouts/MainLayout.jsx';
-import ProtectedRoute from './ProtectedRoute.jsx';
-import HomePage from '../pages/HomePage.jsx';
+import MarketingHomePage from '../pages/marketing/HomePage.jsx';
+import AboutPage from '../pages/marketing/AboutPage.jsx';
+import PricingPage from '../pages/marketing/PricingPage.jsx';
+import HelpPage from '../pages/marketing/HelpPage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
@@ -15,16 +16,10 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/active-sessions" element={<ActiveSessionsPage />} />
-      <Route element={<MainLayout />}>
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <HomePage />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+      <Route path="/" element={<MarketingHomePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/help" element={<HelpPage />} />
     </Routes>
   );
 }
