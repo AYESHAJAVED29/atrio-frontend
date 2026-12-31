@@ -38,20 +38,6 @@ export function AccessDeniedPage() {
   );
 }
 
-// S1-52 will build the QR / setup-code enrolment screens here.
-export function SetupTwoFactorPage() {
-  const navigate = useNavigate();
-  return (
-    <AuthCard title="Set up two-factor authentication"
-      subtitle="First-time setup screens are coming in the next ticket (S1-52). Your enrolment token is saved for this session.">
-      <div className="auth-form">
-        <button className="btn btn-secondary"
-          onClick={() => { clearAdminSession(); navigate('/login'); }}>Cancel and sign out</button>
-      </div>
-    </AuthCard>
-  );
-}
-
 // Super Admin landing placeholder until dashboard tickets.
 export function HomePage() {
   const navigate = useNavigate();

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
 import PasswordField from '../components/PasswordField.jsx';
 import useLockout from '../components/useLockout.js';
-import { adminLogin, storeAdminSession, storeEnrolmentToken, storePendingLogin } from '../services/api.js';
+import { adminLogin, storeAdminSession, storeEnrolment, storePendingLogin } from '../services/api.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,7 +29,7 @@ export default function LoginPage() {
     try {
       const data = await adminLogin({ email: email.trim(), password });
       if (data.enrolmentRequired) {
-        storeEnrolmentToken(data.enrolmentToken);
+        storeEnrolment(data.enrolmentToken, data.user?.role === 'platform_support' ? 'support' : 'admin');
         navigate('/setup-2fa');
         return;
       }
