@@ -470,18 +470,24 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-wrap mkt-stores">
+        <section className="mkt-stores">
           <p className="mkt-lede">Stores that could launch on Atrio</p>
-          <div className="mkt-stores-grid">
-            {STORES.map((store) => (
-              <article key={store.name} className="mkt-card mkt-store-card">
-                <img src={store.src} alt={store.alt} />
-                <div>
-                  <p>{store.name}</p>
-                  <p className="mkt-store-url">{store.url}</p>
-                </div>
-              </article>
-            ))}
+          <div className="mkt-stores-marquee">
+            <div className="mkt-stores-track">
+              {[...STORES, ...STORES].map((store, index) => (
+                <article
+                  key={`${store.name}-${index}`}
+                  className="mkt-card mkt-store-card"
+                  aria-hidden={index >= STORES.length}
+                >
+                  <img src={store.src} alt={index < STORES.length ? store.alt : ''} />
+                  <div>
+                    <p>{store.name}</p>
+                    <p className="mkt-store-url">{store.url}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
