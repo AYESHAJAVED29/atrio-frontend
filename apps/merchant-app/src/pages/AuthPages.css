@@ -71,6 +71,7 @@ background:radial-gradient(circle at 12% 15%,var(--color-page-glow-1) 0%,rgb(95 
 .auth-terms input{margin-top:2px;width:16px;height:16px;accent-color:var(--color-brand);flex:none}
 .auth-info-box{display:flex;gap:10px;margin-top:18px;padding:12px;border-radius:8px;background:var(--color-brand-panel);color:var(--color-text-muted);font-size:13px;line-height:19px}
 .auth-info-box p{margin:0}.auth-info-box strong{color:var(--color-text)}
+.forgot-success{margin:0}
 .forgot-info-icon{flex:none;width:18px;height:18px;border:1.5px solid var(--color-brand);border-radius:50%;color:var(--color-brand);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .auth-brand-features svg{color:var(--color-brand);flex:none}
 .site-theme-toggle{color:var(--color-text-muted)}
