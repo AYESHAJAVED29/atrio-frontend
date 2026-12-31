@@ -1,7 +1,7 @@
 import useTheme from '../hooks/useTheme.js';
 import logoMark from '../assets/atrio-logo-mark.svg';
 
-export default function AuthCard({ title, subtitle, children }) {
+export default function AuthCard({ title, subtitle, children, wide }) {
   const [theme, toggleTheme] = useTheme();
   return (
     <div className="admin-page">
@@ -23,7 +23,7 @@ export default function AuthCard({ title, subtitle, children }) {
           </svg>
         )}
       </button>
-      <div className="auth-card">
+      <div className={`auth-card${wide ? ' wide' : ''}`}>
         <div className="logo">
           <img src={logoMark} alt="" />
           <span>Atrio</span>

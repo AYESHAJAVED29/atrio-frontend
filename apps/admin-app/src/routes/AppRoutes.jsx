@@ -2,9 +2,10 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import CodePage from '../pages/CodePage.jsx';
+import InvitePage from '../pages/InvitePage.jsx';
 import {
   AccessDeniedPage, ForgotPasswordPage, HomePage,
-  InvitePlaceholderPage, SessionExpiredPage,
+  SessionExpiredPage,
 } from '../pages/InfoPages.jsx';
 import {
   AcceptInvitePage, EnterSetupCodePage, RecoveryCodesPage,
@@ -25,7 +26,7 @@ export default function AppRoutes() {
       <Route path="/recovery-codes" element={<RecoveryCodesPage />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
       <Route path="/welcome" element={<SupportWelcomePage />} />
-      <Route path="/invite" element={<ProtectedRoute><InvitePlaceholderPage /></ProtectedRoute>} />
+      <Route path="/invite" element={<ProtectedRoute><InvitePage /></ProtectedRoute>} />
       <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
