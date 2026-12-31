@@ -16,6 +16,7 @@ export function storeAdminSession({ accessToken, refreshToken, user } = {}) {
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
   sessionStorage.removeItem(PENDING_KEY);
   sessionStorage.removeItem(ENROLMENT_KEY);
+  sessionStorage.removeItem('atrio_admin_enrolment_kind');
 }
 export function getAdminAccessToken() {
   return localStorage.getItem(ACCESS_KEY);
@@ -33,6 +34,7 @@ export function clearAdminSession() {
   localStorage.removeItem(USER_KEY);
   sessionStorage.removeItem(PENDING_KEY);
   sessionStorage.removeItem(ENROLMENT_KEY);
+  sessionStorage.removeItem('atrio_admin_enrolment_kind');
 }
 // First-time 2FA enrolment token (10 min, single purpose) — session only.
 export function storeEnrolmentToken(token) {
@@ -87,5 +89,47 @@ export function adminLogin(body) {
     method: 'POST',
     token: null,
     body: JSON.stringify(body),
+  });
+}
+
+// --- S1-52: first-time 2FA setup + support invitation ---
+// Enrolment kind decides endpoints: super_admin uses /api/admin/auth/2fa/*
+// (verify returns session + recoveryCodes); platform_support uses
+// /api/auth/support/2fa/* (verify { code }, no session, no recovery codes).
+const ENROLMENT_KIND_KEY = 'atrio_admin_enrolment_kind';
+export function storeEnrolment(token, kind) {
+  storeEnrolmentToken(token);
+  if (kind) sessionStorage.setItem(ENROLMENT_KIND_KEY, kind);
+}
+export function getEnrolmentKind() {
+  return sessionStorage.getItem(ENROLMENT_KIND_KEY) || 'admin';
+}
+export function clearEnrolment() {
+  sessionStorage.removeItem(ENROLMENT_KEY);
+  sessionStorage.removeItem(ENROLMENT_KIND_KEY);
+}
+
+// POST /api/admin/auth/2fa/enrol Bearer enrolmentToken -> { secret, otpauthUri, issuer, account }
+// POST /api/auth/support/2fa/enrol Bearer enrolmentToken -> { secret, otpauthUrl, message }
+export function enrolTwoFactor(kind) {
+  const path = kind === 'support' ? '/api/auth/support/2fa/enrol' : '/api/admin/auth/2fa/enrol';
+  return apiFetch(path, { method: 'POST', token: getEnrolmentToken(), body: '{}' });
+}
+// Admin verify { totpCode } -> session + recoveryCodes. Support verify { code } -> { totpEnabled }.
+export function verifyTwoFactor(kind, code) {
+  if (kind === 'support') {
+    return apiFetch('/api/auth/support/2fa/verify', {
+      method: 'POST', token: getEnrolmentToken(), body: JSON.stringify({ code }),
+    });
+  }
+  return apiFetch('/api/admin/auth/2fa/verify', {
+    method: 'POST', token: getEnrolmentToken(), body: JSON.stringify({ totpCode: code }),
+  });
+}
+// POST /api/auth/support/accept-invite { token, name, password, confirmPassword }
+// -> 201 { user, totpEnrolmentRequired, enrolmentToken }
+export function acceptInvite(body) {
+  return apiFetch('/api/auth/support/accept-invite', {
+    method: 'POST', token: null, body: JSON.stringify(body),
   });
 }
