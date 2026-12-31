@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logoMark from '../assets/atrio-logo-mark.svg';
+import Logo from './Logo.jsx';
 import youtubeIcon from '../assets/youtube-icon.svg';
 import instagramIcon from '../assets/instagram-icon.svg';
 import tiktokIcon from '../assets/tiktok-icon.svg';
@@ -43,8 +43,7 @@ export default function SiteFooter() {
       <div className="site-footer-inner">
         <div className="site-footer-top">
           <Link className="site-logo" to="/login" aria-label="Atrio home">
-            <img src={logoMark} alt="" width="32" height="26" />
-            <span>Atrio</span>
+            <Logo />
           </Link>
           <div className="site-socials">
             <a href="#youtube" aria-label="Atrio on YouTube">

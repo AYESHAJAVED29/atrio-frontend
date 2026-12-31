@@ -24,8 +24,8 @@ body,
 
 body {
   margin: 0;
-  background: #fbf9f9;
-  color: #111;
+  background: var(--color-page-bg);
+  color: var(--color-text);
   font-family:
     Inter,
     system-ui,
@@ -35,8 +35,8 @@ body {
 }
 
 html[data-theme='dark'] body {
-  background: #111;
-  color: #f5f5f5;
+  background: var(--color-page-bg);
+  color: var(--color-text);
 }
 
 img,
@@ -59,13 +59,13 @@ textarea {
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  background: #fbf9f9;
-  color: #111;
+  background: var(--color-page-bg);
+  color: var(--color-text);
 }
 
 html[data-theme='dark'] .app-shell {
-  background: #111;
-  color: #f5f5f5;
+  background: var(--color-page-bg);
+  color: var(--color-text);
 }
 
 .app-header {
