@@ -373,6 +373,17 @@
   width: 2.5px;
   border-radius: 2px;
   background: var(--color-brand);
+  animation: mkt-wave 1.2s ease-in-out infinite;
+}
+.mkt-wave i:nth-child(2) { animation-delay: 0.15s; }
+.mkt-wave i:nth-child(3) { animation-delay: 0.3s; }
+.mkt-wave i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes mkt-wave {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-wave i { animation: none; }
 }
 
 /* ---------- Home: how it works ---------- */
@@ -646,19 +657,36 @@
   margin-top: 0;
   font-size: 13px;
 }
-.mkt-stores-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
+.mkt-stores-marquee {
+  overflow: hidden;
   margin-top: 32px;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.mkt-stores-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
   text-align: left;
+  animation: mkt-marquee 32s linear infinite;
+}
+.mkt-stores-marquee:hover .mkt-stores-track {
+  animation-play-state: paused;
+}
+@keyframes mkt-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 8px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-stores-track { animation: none; }
 }
 .mkt-store-card {
   overflow: hidden;
+  flex: 0 0 270px;
 }
 .mkt-store-card img {
   width: 100%;
-  height: 130px;
+  height: 210px;
   object-fit: cover;
   display: block;
 }
@@ -1198,9 +1226,6 @@
   .mkt-addons {
     grid-template-columns: 1fr;
   }
-  .mkt-stores-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .mkt-showcase {
     grid-template-columns: 1fr;
   }
@@ -1234,9 +1259,6 @@
   }
   .mkt-bento-card.mkt-bento-wide {
     grid-column: auto;
-  }
-  .mkt-stores-grid {
-    grid-template-columns: 1fr;
   }
   .mkt-morph {
     border-radius: 24px;
