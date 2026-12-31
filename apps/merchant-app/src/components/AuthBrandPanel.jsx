@@ -1,44 +1,35 @@
-import logoMark from '../assets/atrio-logo-mark.svg';
-import checkIcon from '../assets/check-icon.svg';
+import Logo from './Logo.jsx';
 
 const FEATURES = [
-  'Generate your complete store from a single prompt',
+  'Set up your store with AI assistance',
   'Cash on Delivery built in',
-  'Your own custom subdomain',
+  'Manage your store from one dashboard',
 ];
 
-const SECURE_FEATURES = [
-  'Encrypted one-time password recovery links',
-  'Instant access restoration to your dashboard',
-  '24/7 merchant support at support@atrio.pk',
-];
+function CheckIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M1.33333 8L5.73333 12.4L14.6667 3.33333" stroke="currentColor"
+        strokeWidth="2.66667" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-// Right-hand brand panel from the Figma Auth screens design.
-export default function AuthBrandPanel({ variant }) {
-  const secure = variant === 'secure';
+// Right-hand brand panel, exactly as in the finalized Figma auth screens.
+export default function AuthBrandPanel() {
   return (
     <aside className="auth-brand" aria-label="About Atrio">
-      <div className="auth-brand-logo">
-        <img src={logoMark} alt="" width="29" height="24" />
-        <span>Atrio</span>
-      </div>
+      <div className="auth-brand-logo"><Logo /></div>
       <div className="auth-brand-copy">
-        {secure && <p className="auth-eyebrow">SECURE ACCESS</p>}
         <p className="auth-brand-heading">
-          {secure
-            ? 'Keep your storefront and customer orders protected.'
-            : 'Your store. Your brand. Online in minutes.'}
+          Your store. Your brand. Online in minutes.
         </p>
         <ul className="auth-brand-features">
-          {(secure ? SECURE_FEATURES : FEATURES).map((feature) => (
-            <li key={feature}>
-              <img src={checkIcon} alt="" width="16" height="16" />
-              <span>{feature}</span>
-            </li>
+          {FEATURES.map((feature) => (
+            <li key={feature}><CheckIcon /><span>{feature}</span></li>
           ))}
         </ul>
       </div>
-      <p className="auth-eyebrow auth-brand-footer">ATRIO.PK</p>
     </aside>
   );
 }

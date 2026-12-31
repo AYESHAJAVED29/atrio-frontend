@@ -1,0 +1,89 @@
+/*
+ * ============================================================
+ * ATRIO THEME — THE ONE PLACE TO CHANGE COLOURS
+ * ============================================================
+ * Every auth screen (Login, Register, Forgot Password)
+ * reads its colours from the variables below. To change the
+ * theme later, edit ONLY this file — no other file needs to
+ * be touched.
+ *
+ * Values are the exact Figma colours (original Atrio file,
+ * light + dark auth screens, Dec 2026).
+ * Logo and primary button are the same sage in BOTH modes,
+ * at 100% opacity, exactly as approved in Figma.
+ */
+
+:root,
+[data-theme='light'] {
+  /* Brand */
+  --color-brand: #5f7d63; /* logo, primary buttons, checks, progress */
+  --color-brand-hover: #4e6a53;
+  --color-brand-panel: #eef2e6; /* pale sage side panel / progress track */
+  --color-on-brand: #ffffff;
+
+  /* Page */
+  --color-page-bg: #ffffff;
+  --color-page-glow-1: rgb(95 125 99 / 7%);
+  --color-page-glow-2: rgb(95 125 99 / 16%);
+  --color-header-bg: #ffffff;
+  --color-footer-bg: #ffffff;
+  --color-card-bg: #ffffff;
+  --color-input-bg: #ffffff;
+  --color-option-bg: #ffffff;
+
+  /* Text */
+  --color-text: #22301f;
+  --color-text-muted: #6f7a6c;
+  --color-placeholder: #9ca3af;
+
+  /* Lines */
+  --color-border: #e3e8e3;
+  --color-border-strong: #e2e2e2;
+  --color-card-border: #e7e7e7;
+
+  /* States */
+  --color-error: #c62828;
+  --color-error-bg: #fdf1f1;
+  --color-success-bg: #eef2e6;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 4%);
+  --shadow-onboarding: 0 24px 60px rgb(34 48 31 / 12%);
+}
+
+[data-theme='dark'] {
+  /* Brand — same sage as light, 100% opacity, nothing changed */
+  --color-brand: #5f7d63;
+  --color-brand-hover: #4e6a53;
+  --color-brand-panel: #222222;
+  --color-on-brand: #ffffff;
+
+  /* Page — neutral black, not greenish */
+  --color-page-bg: #101010;
+  --color-page-glow-1: rgb(95 125 99 / 0%);
+  --color-page-glow-2: rgb(95 125 99 / 0%);
+  --color-header-bg: #101010;
+  --color-footer-bg: #101010;
+  --color-card-bg: #1a1a1a;
+  --color-input-bg: #141414;
+  --color-option-bg: #222222;
+
+  /* Text */
+  --color-text: #f5f5f5;
+  --color-text-muted: #bdbdbd;
+  --color-placeholder: #9ca3af;
+
+  /* Lines */
+  --color-border: #2e2e2e;
+  --color-border-strong: #333333;
+  --color-card-border: #2e2e2e;
+
+  /* States */
+  --color-error: #ef9a9a;
+  --color-error-bg: #2a1a1a;
+  --color-success-bg: #222222;
+
+  /* Shadows */
+  --shadow-card: 0 14px 28px rgb(0 0 0 / 35%);
+  --shadow-onboarding: 0 24px 60px rgb(0 0 0 / 45%);
+}

@@ -71,15 +71,15 @@ export default function ForgotPasswordPage() {
               </p>
             )}
             <form className="auth-form" onSubmit={onSubmit} noValidate>
-              <div className="auth-field">
-                <label htmlFor="email">Email Address</label>
+              <div className={`auth-field${error ? ' has-error' : ''}`}>
+                <label htmlFor="email">Email</label>
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  placeholder="merchant@atrio.pk"
+                  placeholder=""
                 />
                 {error && (
                   <p className="auth-error" role="alert">
@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
               Remembered your password? <Link to="/login">Log in</Link>
             </p>
           </section>
-          <AuthBrandPanel variant="secure" />
+          <AuthBrandPanel />
         </div>
       </main>
       <SiteFooter />

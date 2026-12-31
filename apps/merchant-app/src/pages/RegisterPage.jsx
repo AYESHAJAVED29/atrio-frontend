@@ -38,7 +38,7 @@ export default function RegisterPage() {
     else if (form.password.length < 10)
       next.password = 'Password must be at least 10 characters.';
     if (!form.confirmPassword)
-      next.confirmPassword = 'Please confirm your password.';
+      next.confirmPassword = 'Confirm password is required.';
     else if (form.confirmPassword !== form.password)
       next.confirmPassword = 'Passwords do not match.';
     if (!acceptedTerms)
@@ -87,21 +87,20 @@ export default function RegisterPage() {
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <p className="auth-eyebrow">ATRIO.PK</p>
-            <h1 className="auth-title">Create your store account</h1>
+            <h1 className="auth-title">Create your account</h1>
             <p className="auth-subtitle">
-              Generate your complete online store from a single prompt.
+              Start building your store with Atrio.
             </p>
             <form className="auth-form" onSubmit={onSubmit} noValidate>
-              <div className="auth-field">
-                <label htmlFor="name">Full Name</label>
+              <div className={`auth-field${errors.name ? ' has-error' : ''}`}>
+                <label htmlFor="name">Full name</label>
                 <input
                   id="name"
                   type="text"
                   value={form.name}
                   onChange={set('name')}
                   autoComplete="name"
-                  placeholder="Aila Arshad"
+                  placeholder=""
                 />
                 {errors.name && (
                   <p className="auth-error" role="alert">
@@ -109,15 +108,15 @@ export default function RegisterPage() {
                   </p>
                 )}
               </div>
-              <div className="auth-field">
-                <label htmlFor="email">Email Address</label>
+              <div className={`auth-field${errors.email ? ' has-error' : ''}`}>
+                <label htmlFor="email">Email</label>
                 <input
                   id="email"
                   type="email"
                   value={form.email}
                   onChange={set('email')}
                   autoComplete="email"
-                  placeholder="merchant@atrio.pk"
+                  placeholder=""
                 />
                 {errors.email && (
                   <p className="auth-error" role="alert">
@@ -125,7 +124,7 @@ export default function RegisterPage() {
                   </p>
                 )}
               </div>
-              <div className="auth-field">
+              <div className={`auth-field${errors.password ? ' has-error' : ''}`}>
                 <label htmlFor="password">Password</label>
                 <div className="auth-input-wrap">
                   <input
@@ -135,7 +134,7 @@ export default function RegisterPage() {
                     onChange={set('password')}
                     autoComplete="new-password"
                     aria-describedby="password-hint"
-                    placeholder="Create a strong password"
+                    placeholder=""
                   />
                   <button
                     type="button"
@@ -157,8 +156,8 @@ export default function RegisterPage() {
                   </p>
                 )}
               </div>
-              <div className="auth-field">
-                <label htmlFor="confirmPassword">Confirm Password</label>
+              <div className={`auth-field${errors.confirmPassword ? ' has-error' : ''}`}>
+                <label htmlFor="confirmPassword">Confirm password</label>
                 <div className="auth-input-wrap">
                   <input
                     id="confirmPassword"
@@ -166,7 +165,7 @@ export default function RegisterPage() {
                     value={form.confirmPassword}
                     onChange={set('confirmPassword')}
                     autoComplete="new-password"
-                    placeholder="Repeat your password"
+                    placeholder=""
                   />
                   <button
                     type="button"
@@ -195,9 +194,7 @@ export default function RegisterPage() {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                   />
                   <span>
-                    By continuing, you agree to Atrio&apos;s{' '}
-                    <strong>Terms of Service</strong> and{' '}
-                    <strong>Privacy Policy</strong>.
+I agree to the Terms of Service and Privacy Policy
                   </span>
                 </label>
                 {errors.terms && (
@@ -218,13 +215,16 @@ export default function RegisterPage() {
               >
                 {submitting ? 'Creating account…' : 'Create account'}
               </button>
+              <div className="auth-divider" aria-hidden="true">
+                <span>Or continue with</span>
+              </div>
               <button
                 type="button"
                 className="auth-google-button"
                 onClick={handleGoogleRegister}
               >
                 <img src={googleIcon} alt="" width="18" height="18" />
-                Sign up with Google
+                Login with Google
               </button>
             </form>
             <p className="auth-footer">

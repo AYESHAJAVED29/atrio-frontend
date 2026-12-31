@@ -26,6 +26,8 @@ export default function LoginPage() {
   function validate() {
     const next = {};
     if (!form.email.trim()) next.email = 'Email is required.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      next.email = 'Enter a valid email address.';
     if (!form.password) next.password = 'Password is required.';
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -47,6 +49,7 @@ export default function LoginPage() {
       storeTokens(data);
       navigate('/', { replace: true });
     } catch (err) {
+      setErrors({ email: true, password: true });
       setSubmitError(err.message || 'Invalid email or password.');
     } finally {
       setSubmitting(false);
@@ -63,7 +66,6 @@ export default function LoginPage() {
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <p className="auth-eyebrow">ATRIO.PK</p>
             <h1 className="auth-title">Welcome back</h1>
             <p className="auth-subtitle">
               Sign in to manage your store, products and orders.
@@ -79,7 +81,7 @@ export default function LoginPage() {
               </p>
             )}
             <form className="auth-form" onSubmit={onSubmit} noValidate>
-              <div className="auth-field">
+              <div className={`auth-field${errors.email ? ' has-error' : ''}`}>
                 <label htmlFor="email">Email</label>
                 <input
                   id="email"
@@ -87,15 +89,15 @@ export default function LoginPage() {
                   value={form.email}
                   onChange={set('email')}
                   autoComplete="email"
-                  placeholder="merchant@atrio.pk"
+                  placeholder=""
                 />
-                {errors.email && (
+                {typeof errors.email === 'string' && (
                   <p className="auth-error" role="alert">
                     {errors.email}
                   </p>
                 )}
               </div>
-              <div className="auth-field">
+              <div className={`auth-field${errors.password ? ' has-error' : ''}`}>
                 <div className="auth-label-row">
                   <label htmlFor="password">Password</label>
                   <Link className="auth-forgot-link" to="/forgot-password">
@@ -109,7 +111,7 @@ export default function LoginPage() {
                     value={form.password}
                     onChange={set('password')}
                     autoComplete="current-password"
-                    placeholder="••••••••"
+                    placeholder=""
                   />
                   <button
                     type="button"
@@ -122,7 +124,7 @@ export default function LoginPage() {
                     <img src={eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
-                {errors.password && (
+                {typeof errors.password === 'string' && (
                   <p className="auth-error" role="alert">
                     {errors.password}
                   </p>

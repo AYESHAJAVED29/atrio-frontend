@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import logoMark from '../assets/atrio-logo-mark.svg';
+import Logo from './Logo.jsx';
+import LanguageDots from './LanguageDots.jsx';
 import sunIcon from '../assets/sun-icon.svg';
 import moonIcon from '../assets/moon-icon.svg';
 
@@ -21,8 +22,7 @@ export default function SiteHeader({ theme, onToggleTheme }) {
     <header className="site-header">
       <div className="site-header-inner">
         <Link className="site-logo" to="/login" aria-label="Atrio home">
-          <img src={logoMark} alt="" width="32" height="26" />
-          <span>Atrio</span>
+          <Logo />
         </Link>
         <nav
           className={`site-nav${menuOpen ? ' site-nav-open' : ''}`}
@@ -63,6 +63,7 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           <Link className="site-get-started" to="/register">
             Get started
           </Link>
+          <LanguageDots />
           <button
             type="button"
             className="site-menu-toggle"
