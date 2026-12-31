@@ -54,15 +54,3 @@ export function HomePage() {
   );
 }
 
-// S1-43 will build the invite form here.
-export function InvitePlaceholderPage() {
-  const navigate = useNavigate();
-  return (
-    <AuthCard title="Invite support staff"
-      subtitle="The invite form is coming in ticket S1-43.">
-      <div className="auth-form">
-        <button className="btn btn-secondary" onClick={() => navigate('/')}>Back</button>
-      </div>
-    </AuthCard>
-  );
-}

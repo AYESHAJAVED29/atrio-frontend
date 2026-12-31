@@ -133,3 +133,15 @@ export function acceptInvite(body) {
     method: 'POST', token: null, body: JSON.stringify(body),
   });
 }
+
+// --- S1-43: invite support staff ---
+// POST /api/admin/support/invites { email } Bearer super_admin (2FA-verified)
+// -> 201 { email, role: "platform_support", expiresAt, message }
+// Errors: 400 VALIDATION_ERROR, 409 EMAIL_EXISTS, 403 FORBIDDEN, 401 UNAUTHORIZED.
+// A new invite for the same email supersedes any pending one. No pending-list
+// or resend endpoint exists in the backend contract yet.
+export function inviteSupportStaff(email) {
+  return apiFetch('/api/admin/support/invites', {
+    method: 'POST', body: JSON.stringify({ email }),
+  });
+}
