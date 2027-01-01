@@ -159,3 +159,5 @@ background:radial-gradient(circle at 12% 15%,var(--color-page-glow-1) 0%,rgb(95 
   .sessions-page .auth-title { font-size: 27px; }
   .session-item { align-items: flex-start; }
 }
+
+.site-signout { border: 0; font-family: inherit; cursor: pointer; }

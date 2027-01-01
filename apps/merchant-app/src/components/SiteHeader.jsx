@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { getAccessToken, getRefreshToken, logout } from '../services/api.js';
 import Logo from './Logo.jsx';
 import LanguageDots from './LanguageDots.jsx';
 import sunIcon from '../assets/sun-icon.svg';
@@ -17,6 +18,13 @@ const NAV_LINKS = [
 // Top navigation bar from the Figma Auth screens design.
 export default function SiteHeader({ theme, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const signedIn = Boolean(getAccessToken() || getRefreshToken());
+
+  async function onLogout() {
+    await logout();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <header className="site-header">
@@ -57,12 +65,25 @@ export default function SiteHeader({ theme, onToggleTheme }) {
               height="18"
             />
           </button>
-          <Link className="site-login-link" to="/login">
-            Log in
-          </Link>
-          <Link className="site-get-started" to="/register">
-            Get started
-          </Link>
+          {signedIn ? (
+            <>
+              <Link className="site-login-link" to="/dashboard">
+                Dashboard
+              </Link>
+              <button type="button" className="site-get-started site-signout" onClick={onLogout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="site-login-link" to="/login">
+                Log in
+              </Link>
+              <Link className="site-get-started" to="/register">
+                Get started
+              </Link>
+            </>
+          )}
           <LanguageDots />
           <button
             type="button"

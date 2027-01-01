@@ -30,17 +30,27 @@ const NO_REFRESH = [
   '/api/auth/reset-password', '/api/auth/verify-email',
 ];
 
+export const NETWORK_ERROR_MESSAGE =
+  'We cannot reach Atrio right now. Check your connection and try again.';
+
 async function rawFetch(path, options = {}) {
   const token = getAccessToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    credentials: 'include',
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'include',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    const error = new Error(NETWORK_ERROR_MESSAGE);
+    error.code = 'NETWORK_ERROR';
+    throw error;
+  }
   const data = await res.json().catch(() => ({}));
   return { res, data };
 }

@@ -12,11 +12,12 @@ import VerifyEmailPage from '../pages/VerifyEmailPage.jsx';
 import GoogleCallbackPage from '../pages/GoogleCallbackPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
+import GuestRoute from './GuestRoute.jsx';
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+      <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />

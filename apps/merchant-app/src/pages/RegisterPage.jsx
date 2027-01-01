@@ -97,6 +97,7 @@ export default function RegisterPage() {
                 <input
                   id="name"
                   type="text"
+                  maxLength={100}
                   value={form.name}
                   onChange={set('name')}
                   autoComplete="name"
