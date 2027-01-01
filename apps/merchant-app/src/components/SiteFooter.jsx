@@ -30,11 +30,25 @@ const COLUMNS = [
   },
 ];
 
-function footerHref(link) {
-  if (link === 'Log in') return '/login';
-  if (link === 'Create your store') return '/register';
-  return `#${link.toLowerCase().replaceAll(' ', '-')}`;
-}
+const LINK_TARGETS = {
+  Features: '/#features',
+  Pricing: '/pricing',
+  'Stores on Atrio': '/stores',
+  Blog: '/blog',
+  Changelog: '/changelog',
+  Guides: '/guides',
+  Help: '/help',
+  About: '/about',
+  Contact: '/contact',
+  'Create your store': '/register',
+  'Log in': '/login',
+  'Privacy Policy': '/privacy',
+  'Terms and Conditions': '/terms',
+  'Refund Policy': '/refund-policy',
+  'Shipping Policy': '/shipping-policy',
+  'Contact details': '/contact',
+  'Delete your data': '/delete-your-data',
+};
 
 // Multi-column footer from the Figma Auth screens design.
 export default function SiteFooter() {
@@ -46,15 +60,15 @@ export default function SiteFooter() {
             <Logo />
           </Link>
           <div className="site-socials">
-            <a href="#youtube" aria-label="Atrio on YouTube">
+            <Link to="/social" aria-label="Atrio on YouTube">
               <img src={youtubeIcon} alt="" width="19" height="19" />
-            </a>
-            <a href="#instagram" aria-label="Atrio on Instagram">
+            </Link>
+            <Link to="/social" aria-label="Atrio on Instagram">
               <img src={instagramIcon} alt="" width="18" height="18" />
-            </a>
-            <a href="#tiktok" aria-label="Atrio on TikTok">
+            </Link>
+            <Link to="/social" aria-label="Atrio on TikTok">
               <img src={tiktokIcon} alt="" width="18" height="18" />
-            </a>
+            </Link>
           </div>
         </div>
         <div className="site-footer-columns">
@@ -64,11 +78,7 @@ export default function SiteFooter() {
               <ul>
                 {column.links.map((link) => (
                   <li key={link}>
-                    {link === 'Log in' || link === 'Create your store' ? (
-                      <Link to={footerHref(link)}>{link}</Link>
-                    ) : (
-                      <a href={footerHref(link)}>{link}</a>
-                    )}
+                    <Link to={LINK_TARGETS[link]}>{link}</Link>
                   </li>
                 ))}
               </ul>
@@ -79,8 +89,8 @@ export default function SiteFooter() {
           <p>© 2026 ATRIO.PK. All rights reserved.</p>
           <p>
             By continuing, you agree to Atrio&apos;s{' '}
-            <a href="#terms-of-service">Terms of Service</a> and{' '}
-            <a href="#privacy-policy">Privacy Policy</a>.
+            <Link to="/terms">Terms of Service</Link> and{' '}
+            <Link to="/privacy">Privacy Policy</Link>.
           </p>
         </div>
       </div>

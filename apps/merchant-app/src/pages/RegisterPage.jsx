@@ -195,7 +195,9 @@ export default function RegisterPage() {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                   />
                   <span>
-I agree to the Terms of Service and Privacy Policy
+I agree to the{' '}
+                    <Link to="/terms" target="_blank">Terms of Service</Link> and{' '}
+                    <Link to="/privacy" target="_blank">Privacy Policy</Link>
                   </span>
                 </label>
                 {errors.terms && (

@@ -13,6 +13,8 @@ import GoogleCallbackPage from '../pages/GoogleCallbackPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import GuestRoute from './GuestRoute.jsx';
+import InfoPage from '../pages/InfoPage.jsx';
+import INFO_PAGES from '../pages/infoContent.js';
 export default function AppRoutes() {
   return (
     <Routes>
@@ -28,6 +30,9 @@ export default function AppRoutes() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/help" element={<HelpPage />} />
+      {Object.keys(INFO_PAGES).map((page) => (
+        <Route key={page} path={`/${page}`} element={<InfoPage page={page} />} />
+      ))}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

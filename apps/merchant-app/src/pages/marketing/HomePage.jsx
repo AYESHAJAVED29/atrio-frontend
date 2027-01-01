@@ -308,7 +308,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-wrap mkt-section mkt-how">
+        <section id="how-it-works" className="mkt-wrap mkt-section mkt-how">
           <div>
             <p className="mkt-eyebrow">HOW ATRIO WORKS</p>
             <h2 className="mkt-h2">
@@ -363,7 +363,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-wrap mkt-section">
+        <section id="storefronts" className="mkt-wrap mkt-section">
           <p className="mkt-eyebrow">CURATED STOREFRONTS</p>
           <h2 className="mkt-h2">
             One platform. <span className="mkt-accent">Distinct</span> brand
@@ -389,7 +389,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-wrap mkt-section">
+        <section id="features" className="mkt-wrap mkt-section">
           <p className="mkt-eyebrow">PLATFORM CAPABILITIES</p>
           <h2 className="mkt-h2">
             Everything a seller needs,{' '}
@@ -431,7 +431,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-wrap mkt-section">
+        <section id="pricing" className="mkt-wrap mkt-section">
           <p className="mkt-eyebrow">DEPLOYMENT &amp; PLANS</p>
           <h2 className="mkt-h2">
             Choose how your store is <span className="mkt-accent">run.</span>
@@ -470,7 +470,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mkt-stores">
+        <section id="stores-on-atrio" className="mkt-stores">
           <p className="mkt-lede">Stores that could launch on Atrio</p>
           <div className="mkt-stores-marquee">
             <div className="mkt-stores-track">

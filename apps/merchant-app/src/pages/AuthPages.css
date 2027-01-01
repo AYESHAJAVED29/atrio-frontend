@@ -161,3 +161,4 @@ background:radial-gradient(circle at 12% 15%,var(--color-page-glow-1) 0%,rgb(95 
 }
 
 .site-signout { border: 0; font-family: inherit; cursor: pointer; }
+.auth-terms a { color: inherit; text-decoration: underline; }
