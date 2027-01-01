@@ -72,8 +72,8 @@ export default {
   'Too many failed login attempts. Please try again later.': 'لاگ اِن کی بہت سی ناکام کوششیں ہو چکی ہیں۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔',
 
   // Team review: no Urdu frame yet
-  'I agree to the': 'میں متفق ہوں:',
-  and: 'اور',
+  'Name must be at most 100 characters': 'نام زیادہ سے زیادہ 100 حروف کا ہو سکتا ہے',
+  'Password must be at most 72 characters': 'پاس ورڈ زیادہ سے زیادہ 72 حروف کا ہو سکتا ہے',
   'Dashboard': 'ڈیش بورڈ',
   'DASHBOARD': 'ڈیش بورڈ',
   'Log out': 'لاگ آؤٹ',

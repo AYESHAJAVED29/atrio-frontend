@@ -193,9 +193,12 @@ export default function RegisterPage() {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                   />
                   <span>
-{t('I agree to the')}{' '}
-                    <Link to="/terms" target="_blank">{t('Terms of Service')}</Link> {t('and')}{' '}
+{/* Urdu follows the Figma sentence, which puts "I agree" at the end. */}
+                    {language === 'ur' ? 'میں' : 'I agree to the'}{' '}
+                    <Link to="/terms" target="_blank">{t('Terms of Service')}</Link>{' '}
+                    {language === 'ur' ? 'اور' : 'and'}{' '}
                     <Link to="/privacy" target="_blank">{t('Privacy Policy')}</Link>
+                    {language === 'ur' ? ' سے متفق ہوں' : ''}
                   </span>
                 </label>
                 {errors.terms && (
