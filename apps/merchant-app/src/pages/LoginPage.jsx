@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch, storeTokens, API_BASE_URL } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
@@ -14,6 +14,8 @@ import './AuthPages.css';
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const verified = searchParams.get('verified');
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
@@ -47,7 +49,7 @@ export default function LoginPage() {
         }),
       });
       storeTokens(data);
-      navigate('/', { replace: true });
+      navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {
       setErrors({ email: true, password: true });
       setSubmitError(err.message || 'Invalid email or password.');
@@ -70,6 +72,17 @@ export default function LoginPage() {
             <p className="auth-subtitle">
               Sign in to manage your store, products and orders.
             </p>
+            {verified === '1' && (
+              <p className="auth-success" role="status">
+                Email verified. Please log in.
+              </p>
+            )}
+            {verified === '0' && (
+              <p className="auth-submit-error" role="alert">
+                That verification link was invalid or expired.{' '}
+                <Link to="/verify-email">Resend verification email</Link>
+              </p>
+            )}
             {location.state?.passwordReset && (
               <p className="auth-success">
                 Password reset. Please log in with your new password.
@@ -154,6 +167,10 @@ export default function LoginPage() {
                 Login with Google
               </button>
             </form>
+            <p className="auth-footer">
+              Didn&apos;t get the verification email?{' '}
+              <Link to="/verify-email">Resend it</Link>
+            </p>
             <p className="auth-footer">
               New to Atrio?{' '}
               <Link to="/register">Create your store account</Link>

@@ -14,7 +14,7 @@ export function storeAdminSession({ accessToken, refreshToken, user } = {}) {
   if (accessToken) localStorage.setItem(ACCESS_KEY, accessToken);
   if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-  sessionStorage.removeItem(PENDING_KEY);
+  clearPendingLogin();
   sessionStorage.removeItem(ENROLMENT_KEY);
   sessionStorage.removeItem('atrio_admin_enrolment_kind');
 }
@@ -32,7 +32,7 @@ export function clearAdminSession() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
-  sessionStorage.removeItem(PENDING_KEY);
+  clearPendingLogin();
   sessionStorage.removeItem(ENROLMENT_KEY);
   sessionStorage.removeItem('atrio_admin_enrolment_kind');
 }
@@ -43,24 +43,29 @@ export function storeEnrolmentToken(token) {
 export function getEnrolmentToken() {
   return sessionStorage.getItem(ENROLMENT_KEY);
 }
-// Email/password held only in sessionStorage between password and code steps,
+// Email/password held only in memory between the password and code steps,
 // because POST /api/admin/auth/login needs them again with totpCode/recoveryCode.
+// The password is never written to sessionStorage/localStorage; a page reload
+// during the code step simply returns the admin to the login screen.
+let pendingLogin = null;
 export function storePendingLogin(email, password) {
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email, password }));
+  pendingLogin = { email, password };
+  sessionStorage.removeItem(PENDING_KEY); // purge any legacy stored password
 }
 export function getPendingLogin() {
-  try {
-    return JSON.parse(sessionStorage.getItem(PENDING_KEY));
-  } catch {
-    return null;
-  }
+  return pendingLogin;
+}
+export function clearPendingLogin() {
+  pendingLogin = null;
+  sessionStorage.removeItem(PENDING_KEY);
 }
 
-export async function apiFetch(path, options = {}) {
-  const token = options.token ?? getAdminAccessToken();
+async function rawFetch(path, options = {}) {
+  const { token: tokenOption, ...rest } = options;
+  const token = tokenOption !== undefined ? tokenOption : getAdminAccessToken();
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
-    ...options,
+    ...rest,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -68,19 +73,68 @@ export async function apiFetch(path, options = {}) {
     },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(
-      data.error?.message || data.message || `Request failed (${res.status})`
-    );
-    err.status = res.status;
-    err.code = data.error?.code;
-    err.retryAfterSeconds =
-      data.error?.retryAfterSeconds ??
-      (Number(res.headers.get('Retry-After')) || undefined);
-    err.data = data;
-    throw err;
+  return { res, data };
+}
+
+function toError(res, data) {
+  const err = new Error(
+    data.error?.message || data.message || `Request failed (${res.status})`
+  );
+  err.status = res.status;
+  err.code = data.error?.code;
+  err.retryAfterSeconds =
+    data.error?.retryAfterSeconds ??
+    (Number(res.headers.get('Retry-After')) || undefined);
+  err.data = data;
+  return err;
+}
+
+let refreshInFlight = null;
+// Rotating refresh (single-flight; presented refresh token is single-use).
+export function refreshAdminAccessToken() {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const refreshToken = localStorage.getItem(REFRESH_KEY);
+      if (!refreshToken) throw new Error('No refresh token');
+      const { res, data } = await rawFetch('/api/auth/refresh', {
+        method: 'POST', token: null, body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) { clearAdminSession(); throw toError(res, data); }
+      storeAdminSession(data);
+      return data;
+    })().finally(() => { refreshInFlight = null; });
   }
+  return refreshInFlight;
+}
+
+export async function apiFetch(path, options = {}) {
+  let { res, data } = await rawFetch(path, options);
+  // Access token expired: refresh exactly once and retry once. Only for
+  // normal session calls (no explicit token override, e.g. enrolment/login).
+  if (res.status === 401 && options.token === undefined &&
+      localStorage.getItem(REFRESH_KEY) &&
+      !path.startsWith('/api/auth/refresh') &&
+      !path.startsWith('/api/auth/logout')) {
+    try {
+      await refreshAdminAccessToken();
+      ({ res, data } = await rawFetch(path, options));
+    } catch { /* fall through with the original 401 */ }
+  }
+  if (!res.ok) throw toError(res, data);
   return data;
+}
+
+// POST /api/auth/logout revokes the session family; always clear locally.
+export async function adminLogout() {
+  try {
+    await rawFetch('/api/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({
+        refreshToken: localStorage.getItem(REFRESH_KEY) || undefined,
+      }),
+    });
+  } catch { /* local sign-out must not be blocked by network failure */ }
+  clearAdminSession();
 }
 
 // POST /api/admin/auth/login { email, password, totpCode?, recoveryCode? }
@@ -93,9 +147,9 @@ export function adminLogin(body) {
 }
 
 // --- S1-52: first-time 2FA setup + support invitation ---
-// Enrolment kind decides endpoints: super_admin uses /api/admin/auth/2fa/*
-// (verify returns session + recoveryCodes); platform_support uses
-// /api/auth/support/2fa/* (verify { code }, no session, no recovery codes).
+// Enrolment kind decides endpoints: super_admin uses /api/admin/auth/2fa/*,
+// platform_support uses /api/auth/support/2fa/*. Both verifies return a full
+// session plus one-time recoveryCodes.
 const ENROLMENT_KIND_KEY = 'atrio_admin_enrolment_kind';
 export function storeEnrolment(token, kind) {
   storeEnrolmentToken(token);
@@ -115,7 +169,7 @@ export function enrolTwoFactor(kind) {
   const path = kind === 'support' ? '/api/auth/support/2fa/enrol' : '/api/admin/auth/2fa/enrol';
   return apiFetch(path, { method: 'POST', token: getEnrolmentToken(), body: '{}' });
 }
-// Admin verify { totpCode } -> session + recoveryCodes. Support verify { code } -> { totpEnabled }.
+// Admin verify { totpCode } / support verify { code } -> session + recoveryCodes.
 export function verifyTwoFactor(kind, code) {
   if (kind === 'support') {
     return apiFetch('/api/auth/support/2fa/verify', {
@@ -138,10 +192,29 @@ export function acceptInvite(body) {
 // POST /api/admin/support/invites { email } Bearer super_admin (2FA-verified)
 // -> 201 { email, role: "platform_support", expiresAt, message }
 // Errors: 400 VALIDATION_ERROR, 409 EMAIL_EXISTS, 403 FORBIDDEN, 401 UNAUTHORIZED.
-// A new invite for the same email supersedes any pending one. No pending-list
-// or resend endpoint exists in the backend contract yet.
+// A new invite for the same email supersedes any pending one.
 export function inviteSupportStaff(email) {
   return apiFetch('/api/admin/support/invites', {
     method: 'POST', body: JSON.stringify({ email }),
+  });
+}
+
+// GET /api/admin/support/invites -> { invites: [{ id, email, role, status,
+// sentAt, createdAt, expiresAt, invitedBy }] } (pending only, newest first)
+export function listPendingInvites() {
+  return apiFetch('/api/admin/support/invites');
+}
+// POST /api/admin/support/invites/:id/resend -> 201 new invite (fresh expiry;
+// old link then returns INVITE_REVOKED). 404 INVITE_NOT_FOUND,
+// 409 INVITE_ALREADY_USED / INVITE_REVOKED / EMAIL_EXISTS.
+export function resendInvite(id) {
+  return apiFetch(`/api/admin/support/invites/${encodeURIComponent(id)}/resend`, {
+    method: 'POST', body: '{}',
+  });
+}
+// DELETE /api/admin/support/invites/:id -> 200 { ..., status: "revoked" }
+export function revokeInvite(id) {
+  return apiFetch(`/api/admin/support/invites/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
 }

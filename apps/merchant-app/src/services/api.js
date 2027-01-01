@@ -3,15 +3,34 @@
 const RAW_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 export const API_BASE_URL = RAW_BASE.replace(/\/api\/?$/, '');
 
-export function storeTokens({ accessToken, refreshToken } = {}) {
-  if (accessToken) localStorage.setItem('atrio_access_token', accessToken);
-  if (refreshToken) localStorage.setItem('atrio_refresh_token', refreshToken);
+const ACCESS_KEY = 'atrio_access_token';
+const REFRESH_KEY = 'atrio_refresh_token';
+const USER_KEY = 'atrio_user';
+
+export function storeTokens({ accessToken, refreshToken, user } = {}) {
+  if (accessToken) localStorage.setItem(ACCESS_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
-export function getAccessToken() {
-  return localStorage.getItem('atrio_access_token');
+export function getAccessToken() { return localStorage.getItem(ACCESS_KEY); }
+export function getRefreshToken() { return localStorage.getItem(REFRESH_KEY); }
+export function getStoredUser() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; }
+}
+export function clearTokens() {
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem(USER_KEY);
 }
 
-export async function apiFetch(path, options = {}) {
+const NO_REFRESH = [
+  '/api/auth/login', '/api/auth/register', '/api/auth/refresh',
+  '/api/auth/logout', '/api/auth/google/exchange',
+  '/api/auth/resend-verification', '/api/auth/forgot-password',
+  '/api/auth/reset-password', '/api/auth/verify-email',
+];
+
+async function rawFetch(path, options = {}) {
   const token = getAccessToken();
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
@@ -23,16 +42,76 @@ export async function apiFetch(path, options = {}) {
     },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(
-      data.message ||
-        data.error?.message ||
-        data.error ||
-        `Request failed (${res.status})`
-    );
-    err.status = res.status;
-    err.data = data;
-    throw err;
+  return { res, data };
+}
+
+function toError(res, data) {
+  const err = new Error(
+    data.error?.message || data.message ||
+    (typeof data.error === 'string' ? data.error : null) ||
+    `Request failed (${res.status})`
+  );
+  err.status = res.status;
+  err.code = data.error?.code || data.code;
+  err.data = data;
+  return err;
+}
+
+let refreshInFlight = null;
+// Rotating refresh: replace stored tokens; single-flight so parallel 401s
+// share one refresh (the presented refresh token is single-use).
+export function refreshAccessToken() {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const refreshToken = getRefreshToken();
+      if (!refreshToken) throw new Error('No refresh token');
+      const { res, data } = await rawFetch('/api/auth/refresh', {
+        method: 'POST', body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) { clearTokens(); throw toError(res, data); }
+      storeTokens(data);
+      return data;
+    })().finally(() => { refreshInFlight = null; });
   }
+  return refreshInFlight;
+}
+
+export async function apiFetch(path, options = {}) {
+  let { res, data } = await rawFetch(path, options);
+  // Access token expired: refresh exactly once, then retry the request once.
+  if (res.status === 401 && getRefreshToken() &&
+      !NO_REFRESH.some((p) => path.startsWith(p))) {
+    try {
+      await refreshAccessToken();
+      ({ res, data } = await rawFetch(path, options));
+    } catch { /* fall through with the original 401 */ }
+  }
+  if (!res.ok) throw toError(res, data);
   return data;
+}
+
+// POST /api/auth/logout revokes the session family; always clear locally.
+export async function logout() {
+  try {
+    await rawFetch('/api/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken: getRefreshToken() || undefined }),
+    });
+  } catch { /* local sign-out must not be blocked by network failure */ }
+  clearTokens();
+}
+
+export function listSessions() { return apiFetch('/api/auth/sessions'); }
+export function revokeSession(id) {
+  return apiFetch(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+export function resendVerification(email) {
+  return apiFetch('/api/auth/resend-verification', {
+    method: 'POST', body: JSON.stringify({ email }),
+  });
+}
+export function exchangeGoogleCode(code) {
+  return apiFetch('/api/auth/google/exchange', {
+    method: 'POST', body: JSON.stringify({ code }),
+  });
 }

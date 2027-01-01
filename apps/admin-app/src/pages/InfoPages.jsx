@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
-import { clearAdminSession, getAdminUser } from '../services/api.js';
+import { adminLogout, getAdminUser } from '../services/api.js';
 
 export function ForgotPasswordPage() {
   return (
@@ -32,7 +32,7 @@ export function AccessDeniedPage() {
       <div className="auth-form">
         <button className="btn" onClick={() => navigate('/')}>Back</button>
         <button className="btn btn-secondary"
-          onClick={() => { clearAdminSession(); navigate('/login'); }}>Sign out</button>
+          onClick={async () => { await adminLogout(); navigate('/login'); }}>Sign out</button>
       </div>
     </AuthCard>
   );
@@ -48,7 +48,7 @@ export function HomePage() {
       <div className="auth-form">
         <button className="btn" onClick={() => navigate('/invite')}>Invite support staff</button>
         <button className="btn btn-secondary"
-          onClick={() => { clearAdminSession(); navigate('/login'); }}>Sign out</button>
+          onClick={async () => { await adminLogout(); navigate('/login'); }}>Sign out</button>
       </div>
     </AuthCard>
   );

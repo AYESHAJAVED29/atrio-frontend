@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
-import { getAdminUser, inviteSupportStaff } from '../services/api.js';
+import { getAdminUser, inviteSupportStaff, listPendingInvites, resendInvite, revokeInvite } from '../services/api.js';
 
 // S1-43: Invite support staff. POST /api/admin/support/invites { email }
-// Super Admin (2FA-verified) only. Pending list / resend APIs are not in the
-// backend contract yet, so no pending list is shown here.
+// Super Admin (2FA-verified) only. Pending invitations are listed from
+// GET /api/admin/support/invites with resend (POST /:id/resend) and revoke
+// (DELETE /:id).
 export default function InvitePage() {
   const navigate = useNavigate();
   const user = getAdminUser();
@@ -14,6 +15,58 @@ export default function InvitePage() {
   const [banner, setBanner] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(null); // { email, expiresAt }
+  const [pending, setPending] = useState([]);
+  const [pendingLoading, setPendingLoading] = useState(true);
+  const [pendingError, setPendingError] = useState('');
+  const [pendingNotice, setPendingNotice] = useState('');
+  const [actingId, setActingId] = useState(null);
+
+  const loadPending = useCallback(async () => {
+    setPendingLoading(true); setPendingError('');
+    try {
+      const data = await listPendingInvites();
+      setPending(Array.isArray(data.invites) ? data.invites : []);
+    } catch (err) {
+      setPendingError(err.status === 401
+        ? 'Your session has expired. Please sign in again.'
+        : err.message || 'Could not load pending invitations.');
+    } finally { setPendingLoading(false); }
+  }, []);
+
+  useEffect(() => { loadPending(); }, [loadPending]);
+
+  async function onResend(invite) {
+    setActingId(invite.id); setPendingError(''); setPendingNotice('');
+    try {
+      const data = await resendInvite(invite.id);
+      setPendingNotice(`Invitation resent to ${data.email || invite.email}. The previous link no longer works.`);
+      await loadPending();
+    } catch (err) {
+      setPendingError(
+        err.code === 'INVITE_ALREADY_USED' ? 'That invitation has already been used.'
+        : err.code === 'INVITE_REVOKED' ? 'That invitation was revoked and cannot be resent. Send a new invitation instead.'
+        : err.code === 'INVITE_NOT_FOUND' ? 'That invitation no longer exists.'
+        : err.code === 'EMAIL_EXISTS' ? 'An account with this email already exists.'
+        : err.message || 'Could not resend the invitation.');
+      loadPending();
+    } finally { setActingId(null); }
+  }
+
+  async function onRevoke(invite) {
+    setActingId(invite.id); setPendingError(''); setPendingNotice('');
+    try {
+      await revokeInvite(invite.id);
+      setPending((prev) => prev.filter((i) => i.id !== invite.id));
+      setPendingNotice(`Invitation for ${invite.email} revoked.`);
+    } catch (err) {
+      setPendingError(
+        err.code === 'INVITE_ALREADY_USED' ? 'That invitation has already been used.'
+        : err.code === 'INVITE_REVOKED' ? 'That invitation was already revoked.'
+        : err.code === 'INVITE_NOT_FOUND' ? 'That invitation no longer exists.'
+        : err.message || 'Could not revoke the invitation.');
+      loadPending();
+    } finally { setActingId(null); }
+  }
 
   if (user?.role && user.role !== 'super_admin') {
     return (
@@ -37,6 +90,7 @@ export default function InvitePage() {
     try {
       const data = await inviteSupportStaff(value);
       setSent({ email: data.email || value, expiresAt: data.expiresAt });
+      loadPending();
     } catch (err) {
       if (err.code === 'EMAIL_EXISTS') {
         setBanner('An account with this email already exists.');
@@ -107,6 +161,45 @@ export default function InvitePage() {
             <button className="btn btn-secondary" type="button"
               onClick={() => navigate('/')}>Back</button>
           </form>
+        )}
+      </div>
+    
+      <div className="pending-invites">
+        <p className="invite-info-title">Pending invitations</p>
+        {pendingNotice ? <div className="success-banner" role="status">{pendingNotice}</div> : null}
+        {pendingError ? <div className="banner" role="alert">{pendingError}</div> : null}
+        {pendingLoading ? (
+          <p className="note" role="status">Loading pending invitations…</p>
+        ) : pending.length === 0 ? (
+          <p className="note">No pending invitations.</p>
+        ) : (
+          <ul className="pending-list">
+            {pending.map((invite) => (
+              <li key={invite.id} className="pending-item">
+                <div className="pending-meta">
+                  <span className="pending-email">{invite.email}</span>
+                  <span className="pending-detail">
+                    {invite.sentAt || invite.createdAt
+                      ? `Sent ${new Date(invite.sentAt || invite.createdAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · `
+                      : ''}
+                    {invite.expiresAt
+                      ? `Expires ${new Date(invite.expiresAt).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+                      : 'No expiry recorded'}
+                  </span>
+                </div>
+                <div className="pending-actions">
+                  <button type="button" className="btn btn-secondary pending-btn"
+                    disabled={actingId === invite.id} onClick={() => onResend(invite)}>
+                    {actingId === invite.id ? 'Working…' : 'Resend'}
+                  </button>
+                  <button type="button" className="btn btn-secondary pending-btn"
+                    disabled={actingId === invite.id} onClick={() => onRevoke(invite)}>
+                    Revoke
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </AuthCard>

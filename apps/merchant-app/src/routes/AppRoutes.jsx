@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import MarketingHomePage from '../pages/marketing/HomePage.jsx';
 import AboutPage from '../pages/marketing/AboutPage.jsx';
 import PricingPage from '../pages/marketing/PricingPage.jsx';
@@ -8,6 +8,10 @@ import RegisterPage from '../pages/RegisterPage.jsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from '../pages/ResetPasswordPage.jsx';
 import ActiveSessionsPage from '../pages/ActiveSessionsPage.jsx';
+import VerifyEmailPage from '../pages/VerifyEmailPage.jsx';
+import GoogleCallbackPage from '../pages/GoogleCallbackPage.jsx';
+import DashboardPage from '../pages/DashboardPage.jsx';
+import ProtectedRoute from './ProtectedRoute.jsx';
 export default function AppRoutes() {
   return (
     <Routes>
@@ -15,11 +19,15 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/active-sessions" element={<ActiveSessionsPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
+      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/active-sessions" element={<ProtectedRoute><ActiveSessionsPage /></ProtectedRoute>} />
       <Route path="/" element={<MarketingHomePage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/help" element={<HelpPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
