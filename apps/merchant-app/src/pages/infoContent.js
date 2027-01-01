@@ -21,16 +21,17 @@ const INFO_PAGES = {
     title: 'Privacy Policy',
     note: DRAFT,
     sections: [
-      ['What we collect', 'Your name, email, a one-way hash of your password, the time and version of the terms you accepted, and for each signed-in device its browser, IP address and times. Google sign-in gives us your Google name and email.'],
+      ['What we collect', 'Your name, email, a one-way hash of your password, the time and version of the terms you accepted, and for each signed-in device its browser, IP address and times. After failed sign-ins we keep the email used and the IP address for up to a day. Google sign-in gives us your Google name and email.'],
       ['Why we use it', 'To create and secure your account, send verification, welcome and password-reset emails, and limit repeated failed sign-ins.'],
       ['Services we use', 'MongoDB Atlas stores the data, Brevo sends email and Google handles Google sign-in. To check a new password against known breaches, only the first five characters of its hash are sent to Have I Been Pwned.'],
+      ['On your device', 'Your browser stores the sign-in tokens, your name and email, and your theme and language choices.'],
       ['Your choices', 'You can see and end your active sessions, reset your password, and ask for your data to be deleted.'],
     ],
   },
   'refund-policy': {
     title: 'Refund Policy',
     note: DRAFT,
-    sections: [['Refunds', 'Atrio does not charge for this release. Refunds for goods are agreed between the shopper and the store that sold them.']],
+    sections: [['Refunds', 'Atrio takes no online payments in this release, including for the plans shown on the pricing page. Refunds for goods are agreed between the shopper and the store that sold them.']],
   },
   'shipping-policy': {
     title: 'Shipping Policy',
