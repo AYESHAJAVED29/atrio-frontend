@@ -11,6 +11,19 @@ import './AuthPages.css';
 // The code is exchanged once via POST /api/auth/google/exchange { code };
 // tokens are stored and the merchant goes to the dashboard. No tokens ever
 // travel in the URL.
+const ERRORS = {
+  GOOGLE_NOT_LINKED:
+    'This Google account is not linked to an Atrio account. Register with Google first, then log in.',
+  ACCOUNT_EMAIL_UNVERIFIED:
+    'An account with this email already exists but is not verified. Verify it from the email we sent, then try Google again.',
+  GOOGLE_ACCOUNT_CONFLICT: 'This account is already linked to a different Google account.',
+  GOOGLE_EMAIL_UNVERIFIED: 'Google has not verified this email address, so it cannot be used.',
+  TERMS_REQUIRED:
+    'Please accept the Terms of Service and Privacy Policy on the registration page first.',
+  ADMIN_LOGIN_REQUIRED: 'Admin accounts must sign in through the admin app.',
+};
+const GENERIC_ERROR = 'Google sign-in was cancelled or did not complete. Please try again.';
+
 export default function GoogleCallbackPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -24,7 +37,7 @@ export default function GoogleCallbackPage() {
     const code = params.get('code');
     const oauthError = params.get('error');
     if (oauthError || !code) {
-      setError('Google sign-in was cancelled or did not complete. Please try again.');
+      setError(ERRORS[oauthError] || GENERIC_ERROR);
       return;
     }
     exchangeGoogleCode(code)

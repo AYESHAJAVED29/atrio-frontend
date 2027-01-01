@@ -83,6 +83,11 @@ export default function LoginPage() {
                 <Link to="/verify-email">Resend verification email</Link>
               </p>
             )}
+            {searchParams.get('registered') === 'google' && (
+              <p className="auth-success" role="status">
+                Account created with Google. Please log in with Google.
+              </p>
+            )}
             {location.state?.passwordReset && (
               <p className="auth-success">
                 Password reset. Please log in with your new password.
