@@ -144,16 +144,15 @@ export function EnterSetupCodePage() {
     setLoading(true);
     try {
       const data = await verifyTwoFactor(kind, code.trim());
-      if (kind === 'support') {
-        // Support verify returns no session and no recovery codes.
-        clearEnrolment();
-        navigate('/recovery-codes', { state: { codes: [], next: '/welcome' } });
-      } else {
-        storeAdminSession(data);
-        navigate('/recovery-codes', {
-          state: { codes: data.recoveryCodes || [], next: '/' },
-        });
-      }
+      // Both admin and support verify return a full session plus one-time
+      // recovery codes, which must be shown/saved before continuing.
+      if (data.accessToken) storeAdminSession(data); else clearEnrolment();
+      navigate('/recovery-codes', {
+        state: {
+          codes: data.recoveryCodes || [],
+          next: kind === 'support' && !data.accessToken ? '/welcome' : '/',
+        },
+      });
     } catch (err) {
       if (err.code === 'ACCOUNT_LOCKED' || err.code === 'RATE_LIMITED' || err.status === 429) {
         lockout.start(err.retryAfterSeconds);
@@ -207,7 +206,7 @@ export function RecoveryCodesPage() {
   const next = location.state?.next || '/';
   const [show, setShow] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
+  const [, setDownloaded] = useState(false);
   const [ticked, setTicked] = useState(false);
 
   function download() {
@@ -271,10 +270,10 @@ export function RecoveryCodesPage() {
           <input type="checkbox" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />
           <span>I have saved my recovery codes</span>
         </label>
-        <button className="btn" type="button" disabled={!downloaded || !ticked}
+        <button className="btn" type="button" disabled={!ticked}
           onClick={() => navigate(next)}>Continue</button>
-        {!downloaded || !ticked ? (
-          <p className="note">Download the file and tick the box to continue.</p>
+        {!ticked ? (
+          <p className="note">Copy or download your codes, then tick the box to continue.</p>
         ) : null}
       </div>
     </AuthCard>
@@ -282,19 +281,19 @@ export function RecoveryCodesPage() {
 }
 
 function inviteErrorState(err) {
+  // Backend distinguishes these: INVITE_EXPIRED / INVITE_REVOKED
+  // (revoked or superseded) / INVITE_ALREADY_USED / INVALID_INVITE_TOKEN.
   const code = err?.code || '';
-  if (/EXPIRED/.test(code)) return 'expired';
-  if (/REVOKED|SUPERSEDED/.test(code)) return 'revoked';
-  if (/USED|ACCEPTED/.test(code)) return 'used';
+  if (code === 'INVITE_EXPIRED') return 'expired';
+  if (code === 'INVITE_REVOKED') return 'revoked';
+  if (code === 'INVITE_ALREADY_USED') return 'used';
   return 'invalid';
 }
 const INVITE_MESSAGES = {
   expired: ['Invitation expired', 'This invitation has expired. Please ask the Super Admin to send you a new invitation.'],
   revoked: ['Invitation revoked', 'This invitation is no longer valid. Please ask the Super Admin to send you a new invitation.'],
   used: ['Invitation already used', 'This invitation has already been used. If this was you, please sign in.'],
-  // Backend returns one generic INVALID_INVITE_TOKEN for unknown, expired,
-  // superseded and already-used tokens, so they cannot be told apart here.
-  invalid: ['Invitation no longer valid', 'This invitation link is not valid. It may have expired, been revoked, or already been used. Please ask the Super Admin to send you a new invitation.'],
+  invalid: ['Invitation no longer valid', 'This invitation link is not valid. Please ask the Super Admin to send you a new invitation.'],
 };
 
 export function AcceptInvitePage() {

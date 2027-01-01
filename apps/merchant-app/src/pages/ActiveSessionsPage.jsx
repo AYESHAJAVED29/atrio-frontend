@@ -1,53 +1,42 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
+import { listSessions, logout, revokeSession } from '../services/api.js';
 import './AuthPages.css';
 
-// S1-35 / RA-07 (AAECSB-17): active sessions list — review devices signed in
-// to the merchant account and revoke sessions that are not recognised.
-// Preview data until the sessions API is wired; revoke actions update local
-// state only.
-const INITIAL_SESSIONS = [
-  {
-    id: 'current',
-    device: 'Windows PC',
-    browser: 'Chrome 131 · Windows 11',
-    location: 'Lahore, Pakistan',
-    lastActive: 'Active now',
-    current: true,
-    icon: 'desktop',
-  },
-  {
-    id: 'iphone',
-    device: 'iPhone 15',
-    browser: 'Safari · iOS 18',
-    location: 'Lahore, Pakistan',
-    lastActive: '2 hours ago',
-    current: false,
-    icon: 'phone',
-  },
-  {
-    id: 'macbook',
-    device: 'MacBook Air',
-    browser: 'Chrome 131 · macOS',
-    location: 'Karachi, Pakistan',
-    lastActive: 'Yesterday, 9:42 PM',
-    current: false,
-    icon: 'laptop',
-  },
-  {
-    id: 'android',
-    device: 'Android Phone',
-    browser: 'Chrome · Android 14',
-    location: 'Islamabad, Pakistan',
-    lastActive: '3 days ago',
-    current: false,
-    icon: 'phone',
-  },
-];
+// S1-35 / RA-07: real active sessions from GET /api/auth/sessions
+// ({ sessions: [{ id, createdAt, lastUsedAt, expiresAt, userAgent, ip,
+// current }] }); revoke via DELETE /api/auth/sessions/:id.
+
+function describeUserAgent(ua) {
+  if (!ua) return { device: 'Unknown device', browser: 'Unknown browser', icon: 'desktop' };
+  const browser =
+    /Edg\//.test(ua) ? 'Edge' :
+    /OPR\//.test(ua) ? 'Opera' :
+    /Firefox\//.test(ua) ? 'Firefox' :
+    /Chrome\//.test(ua) ? 'Chrome' :
+    /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  let device = 'Desktop', os = '', icon = 'desktop';
+  if (/iPhone/.test(ua)) { device = 'iPhone'; os = 'iOS'; icon = 'phone'; }
+  else if (/iPad/.test(ua)) { device = 'iPad'; os = 'iPadOS'; icon = 'phone'; }
+  else if (/Android/.test(ua)) { device = 'Android phone'; os = 'Android'; icon = 'phone'; }
+  else if (/Macintosh|Mac OS X/.test(ua)) { device = 'Mac'; os = 'macOS'; icon = 'laptop'; }
+  else if (/Windows/.test(ua)) { device = 'Windows PC'; os = 'Windows'; }
+  else if (/Linux/.test(ua)) { device = 'Linux computer'; os = 'Linux'; }
+  return { device, browser: os ? `${browser} · ${os}` : browser, icon };
+}
+
+function formatWhen(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString([], {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: 'numeric', minute: '2-digit',
+  });
+}
 
 function DeviceIcon({ type }) {
   if (type === 'phone') {
@@ -76,23 +65,61 @@ function DeviceIcon({ type }) {
 }
 
 export default function ActiveSessionsPage() {
-  const [sessions, setSessions] = useState(INITIAL_SESSIONS);
-  const [confirm, setConfirm] = useState(null); // { type: 'revoke'|'all', session? }
+  const navigate = useNavigate();
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [confirm, setConfirm] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const { theme, toggleTheme } = useTheme();
 
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const data = await listSessions();
+      setSessions(Array.isArray(data.sessions) ? data.sessions : []);
+    } catch (err) {
+      if (err.status === 401) { navigate('/login', { replace: true }); return; }
+      setError(err.message || 'Could not load your sessions. Please try again.');
+    } finally { setLoading(false); }
+  }, [navigate]);
+
+  useEffect(() => { load(); }, [load]);
+
   const others = sessions.filter((s) => !s.current);
 
-  function doRevoke(session) {
-    setSessions((prev) => prev.filter((s) => s.id !== session.id));
-    setNotice(`${session.device} has been signed out.`);
-    setConfirm(null);
+  async function doRevoke(session) {
+    setBusy(true); setError('');
+    try {
+      await revokeSession(session.id);
+      setSessions((prev) => prev.filter((s) => s.id !== session.id));
+      setNotice('That session has been signed out.');
+      setConfirm(null);
+    } catch (err) {
+      setError(err.message || 'Could not revoke that session. Please try again.');
+      setConfirm(null);
+    } finally { setBusy(false); }
   }
 
-  function doLogoutAll() {
-    setSessions((prev) => prev.filter((s) => s.current));
-    setNotice('All other devices have been signed out.');
-    setConfirm(null);
+  async function doLogoutAll() {
+    setBusy(true); setError('');
+    try {
+      // No bulk endpoint: revoke each other session.
+      for (const s of others) await revokeSession(s.id);
+      setSessions((prev) => prev.filter((s) => s.current));
+      setNotice('All other devices have been signed out.');
+      setConfirm(null);
+    } catch (err) {
+      setError(err.message || 'Could not sign out all devices. Please try again.');
+      setConfirm(null);
+      load();
+    } finally { setBusy(false); }
+  }
+
+  async function doLogout() {
+    await logout();
+    navigate('/login', { replace: true });
   }
 
   return (
@@ -101,8 +128,8 @@ export default function ActiveSessionsPage() {
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <Link className="auth-back-link" to="/login">
-              ‹ Back to login
+            <Link className="auth-back-link" to="/dashboard">
+              ‹ Back to dashboard
             </Link>
             <p className="auth-eyebrow">ACCOUNT SECURITY</p>
             <h1 className="auth-title">Active sessions</h1>
@@ -112,75 +139,73 @@ export default function ActiveSessionsPage() {
             </p>
 
             {notice && (
-              <p className="auth-success sessions-notice" role="status">
-                {notice}
-              </p>
+              <p className="auth-success sessions-notice" role="status">{notice}</p>
+            )}
+            {error && (
+              <p className="auth-submit-error" role="alert">{error}</p>
+            )}
+            {loading && <p className="auth-subtitle" role="status">Loading sessions…</p>}
+
+            {!loading && !error && (
+              <ul className="sessions-list">
+                {sessions.map((session) => {
+                  const info = describeUserAgent(session.userAgent);
+                  return (
+                    <li key={session.id}
+                      className={`session-item${session.current ? ' is-current' : ''}`}>
+                      <span className="session-icon"><DeviceIcon type={info.icon} /></span>
+                      <div className="session-meta">
+                        <p className="session-device">
+                          {info.device}
+                          {session.current && <span className="session-pill">THIS DEVICE</span>}
+                        </p>
+                        <p className="session-detail">{info.browser}</p>
+                        <p className="session-detail">
+                          {[session.ip, session.current ? 'Active now'
+                            : `Last active ${formatWhen(session.lastUsedAt || session.createdAt)}`]
+                            .filter(Boolean).join(' · ')}
+                        </p>
+                        {session.expiresAt && (
+                          <p className="session-detail">Expires {formatWhen(session.expiresAt)}</p>
+                        )}
+                      </div>
+                      {!session.current && (
+                        <button type="button" className="session-revoke" disabled={busy}
+                          onClick={() => setConfirm({ type: 'revoke', session, label: info.device })}>
+                          Revoke
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             )}
 
-            <ul className="sessions-list">
-              {sessions.map((session) => (
-                <li
-                  key={session.id}
-                  className={`session-item${session.current ? ' is-current' : ''}`}
-                >
-                  <span className="session-icon">
-                    <DeviceIcon type={session.icon} />
-                  </span>
-                  <div className="session-meta">
-                    <p className="session-device">
-                      {session.device}
-                      {session.current && (
-                        <span className="session-pill">THIS DEVICE</span>
-                      )}
-                    </p>
-                    <p className="session-detail">{session.browser}</p>
-                    <p className="session-detail">
-                      {session.location} · {session.lastActive}
-                    </p>
-                  </div>
-                  {!session.current && (
-                    <button
-                      type="button"
-                      className="session-revoke"
-                      onClick={() => setConfirm({ type: 'revoke', session })}
-                    >
-                      Revoke
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            {others.length === 0 && (
+            {!loading && others.length === 0 && sessions.length > 0 && (
               <div className="sessions-empty">
                 <p className="sessions-empty-title">No other active sessions</p>
-                <p>
-                  Only this device is signed in to your store right now.
-                </p>
+                <p>Only this device is signed in to your store right now.</p>
               </div>
             )}
 
             {others.length > 0 && (
-              <button
-                type="button"
-                className="auth-submit sessions-logout-all"
-                onClick={() => setConfirm({ type: 'all' })}
-              >
+              <button type="button" className="auth-submit sessions-logout-all" disabled={busy}
+                onClick={() => setConfirm({ type: 'all' })}>
                 Log out all other devices
               </button>
             )}
+            <button type="button" className="auth-submit" disabled={busy} onClick={doLogout}>
+              Log out of this device
+            </button>
 
             <div className="auth-info-box sessions-info-box">
-              <span className="forgot-info-icon" aria-hidden="true">
-                i
-              </span>
+              <span className="forgot-info-icon" aria-hidden="true">i</span>
               <p>
                 <strong>Don&apos;t recognise a device?</strong> Revoke its
                 session and change your password straight away to keep your
                 storefront secure.
               </p>
             </div>
-
             <p className="auth-footer">
               Need help? <a href="mailto:support@atrio.pk">support@atrio.pk</a>
             </p>
@@ -191,22 +216,14 @@ export default function ActiveSessionsPage() {
       <SiteFooter />
 
       {confirm && (
-        <div
-          className="sessions-modal-backdrop"
-          role="presentation"
-          onClick={() => setConfirm(null)}
-        >
-          <div
-            className="sessions-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sessions-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="sessions-modal-backdrop" role="presentation"
+          onClick={() => !busy && setConfirm(null)}>
+          <div className="sessions-modal" role="dialog" aria-modal="true"
+            aria-labelledby="sessions-modal-title" onClick={(e) => e.stopPropagation()}>
             <h2 id="sessions-modal-title">
               {confirm.type === 'all'
                 ? 'Log out all other devices?'
-                : `Revoke ${confirm.session.device}?`}
+                : `Revoke ${confirm.label} session?`}
             </h2>
             <p>
               {confirm.type === 'all'
@@ -214,23 +231,11 @@ export default function ActiveSessionsPage() {
                 : 'This device will be signed out of your Atrio store immediately and will need to log in again.'}
             </p>
             <div className="sessions-modal-actions">
-              <button
-                type="button"
-                className="sessions-modal-cancel"
-                onClick={() => setConfirm(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="sessions-modal-confirm"
-                onClick={() =>
-                  confirm.type === 'all'
-                    ? doLogoutAll()
-                    : doRevoke(confirm.session)
-                }
-              >
-                {confirm.type === 'all' ? 'Log out all' : 'Revoke session'}
+              <button type="button" className="sessions-modal-cancel" disabled={busy}
+                onClick={() => setConfirm(null)}>Cancel</button>
+              <button type="button" className="sessions-modal-confirm" disabled={busy}
+                onClick={() => (confirm.type === 'all' ? doLogoutAll() : doRevoke(confirm.session))}>
+                {busy ? 'Working…' : confirm.type === 'all' ? 'Log out all' : 'Revoke session'}
               </button>
             </div>
           </div>
