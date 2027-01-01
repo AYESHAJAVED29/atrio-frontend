@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -19,6 +20,7 @@ export default function ResetPasswordPage() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -69,7 +71,7 @@ export default function ResetPasswordPage() {
 
   const passwordField = (id, label, field, show, setShow, placeholder) => (
     <div className="auth-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{t(label)}</label>
       <div className="auth-input-wrap">
         <input
           id={id}
@@ -77,44 +79,37 @@ export default function ResetPasswordPage() {
           value={form[field]}
           onChange={set(field)}
           autoComplete="new-password"
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
         />
         <button
           type="button"
           className="auth-password-toggle"
           onClick={() => setShow(!show)}
-          aria-label={show ? 'Hide password' : 'Show password'}
+          aria-label={t(show ? 'Hide password' : 'Show password')}
         >
           <img src={eyeIcon} alt="" width="16" height="16" />
         </button>
       </div>
       {errors[field] && (
         <p className="auth-error" role="alert">
-          {errors[field]}
+          {t(errors[field])}
         </p>
       )}
     </div>
   );
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <Link className="auth-back-link" to="/login">
-              ← Back to login
-            </Link>
-            <p className="auth-eyebrow">ACCOUNT RECOVERY</p>
-            <h1 className="auth-title">Set a new password</h1>
-            <p className="auth-subtitle">
-              Choose a strong new password for your Atrio store account.
-            </p>
+            <Link className="auth-back-link" to="/login">{t('← Back to login')}</Link>
+            <p className="auth-eyebrow">{t('ACCOUNT RECOVERY')}</p>
+            <h1 className="auth-title">{t('Set a new password')}</h1>
+            <p className="auth-subtitle">{t('Choose a strong new password for your Atrio store account.')}</p>
             {!token && (
-              <p className="auth-submit-error" role="alert">
-                This reset link is invalid or has expired. Please request a new
-                one.
-              </p>
+              <p className="auth-submit-error" role="alert">{t('This reset link is invalid or has expired. Please request a new one.')}</p>
             )}
             <form className="auth-form" onSubmit={onSubmit} noValidate>
               {passwordField(
@@ -125,7 +120,7 @@ export default function ResetPasswordPage() {
                 setShowPassword,
                 'Create a strong password'
               )}
-              <p className="auth-hint">At least 10 characters.</p>
+              <p className="auth-hint">{t('At least 10 characters.')}</p>
               {passwordField(
                 'confirmPassword',
                 'Confirm Password',
@@ -136,7 +131,7 @@ export default function ResetPasswordPage() {
               )}
               {submitError && (
                 <p className="auth-submit-error" role="alert">
-                  {submitError}
+                  {t(submitError)}
                 </p>
               )}
               <button
@@ -144,11 +139,11 @@ export default function ResetPasswordPage() {
                 type="submit"
                 disabled={submitting}
               >
-                {submitting ? 'Resetting…' : 'Reset password'}
+                {t(submitting ? 'Resetting…' : 'Reset password')}
               </button>
             </form>
             <p className="auth-footer">
-              Remembered your password? <Link to="/login">Log in</Link>
+              Remembered your password? <Link to="/login">{t('Log in')}</Link>
             </p>
           </section>
           <AuthBrandPanel variant="secure" />

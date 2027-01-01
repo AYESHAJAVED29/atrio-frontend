@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { exchangeGoogleCode, storeTokens } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -29,6 +30,7 @@ export default function GoogleCallbackPage() {
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const attempted = useRef(false);
 
   useEffect(() => {
@@ -52,19 +54,19 @@ export default function GoogleCallbackPage() {
   }, [params, navigate]);
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">{error ? 'Google sign-in failed' : 'Signing you in…'}</h1>
+            <h1 className="auth-title">{t(error ? 'Google sign-in failed' : 'Signing you in…')}</h1>
             <p className="auth-subtitle">
-              {error || 'Please wait while we finish signing you in with Google.'}
+              {t(error || 'Please wait while we finish signing you in with Google.')}
             </p>
             {error && (
               <>
                 <p className="auth-submit-error" role="alert">{error}</p>
-                <p className="auth-footer"><Link to="/login">Back to log in</Link></p>
+                <p className="auth-footer"><Link to="/login">{t('Back to log in')}</Link></p>
               </>
             )}
           </section>

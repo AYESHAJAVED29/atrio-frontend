@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
@@ -73,6 +74,7 @@ export default function ActiveSessionsPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -123,20 +125,15 @@ export default function ActiveSessionsPage() {
   }
 
   return (
-    <div className="auth-page sessions-page" data-theme={theme}>
+    <div className="auth-page sessions-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <Link className="auth-back-link" to="/dashboard">
-              ‹ Back to dashboard
-            </Link>
-            <p className="auth-eyebrow">ACCOUNT SECURITY</p>
-            <h1 className="auth-title">Active sessions</h1>
-            <p className="auth-subtitle">
-              These devices are currently signed in to your Atrio store.
-              Revoke any session you don&apos;t recognise.
-            </p>
+            <Link className="auth-back-link" to="/dashboard">{t('‹ Back to dashboard')}</Link>
+            <p className="auth-eyebrow">{t('ACCOUNT SECURITY')}</p>
+            <h1 className="auth-title">{t('Active sessions')}</h1>
+            <p className="auth-subtitle">{t("These devices are currently signed in to your Atrio store. Revoke any session you don't recognise.")}</p>
 
             {notice && (
               <p className="auth-success sessions-notice" role="status">{notice}</p>
@@ -144,7 +141,7 @@ export default function ActiveSessionsPage() {
             {error && (
               <p className="auth-submit-error" role="alert">{error}</p>
             )}
-            {loading && <p className="auth-subtitle" role="status">Loading sessions…</p>}
+            {loading && <p className="auth-subtitle" role="status">{t('Loading sessions…')}</p>}
 
             {!loading && !error && (
               <ul className="sessions-list">
@@ -157,23 +154,21 @@ export default function ActiveSessionsPage() {
                       <div className="session-meta">
                         <p className="session-device">
                           {info.device}
-                          {session.current && <span className="session-pill">THIS DEVICE</span>}
+                          {session.current && <span className="session-pill">{t('THIS DEVICE')}</span>}
                         </p>
                         <p className="session-detail">{info.browser}</p>
                         <p className="session-detail">
-                          {[session.ip, session.current ? 'Active now'
-                            : `Last active ${formatWhen(session.lastUsedAt || session.createdAt)}`]
+                          {[session.ip, session.current ? t('Active now')
+                            : `${t('Last active')} ${formatWhen(session.lastUsedAt || session.createdAt)}`]
                             .filter(Boolean).join(' · ')}
                         </p>
                         {session.expiresAt && (
-                          <p className="session-detail">Expires {formatWhen(session.expiresAt)}</p>
+                          <p className="session-detail">{t('Expires')} {formatWhen(session.expiresAt)}</p>
                         )}
                       </div>
                       {!session.current && (
                         <button type="button" className="session-revoke" disabled={busy}
-                          onClick={() => setConfirm({ type: 'revoke', session, label: info.device })}>
-                          Revoke
-                        </button>
+                          onClick={() => setConfirm({ type: 'revoke', session, label: info.device })}>{t('Revoke')}</button>
                       )}
                     </li>
                   );
@@ -183,28 +178,21 @@ export default function ActiveSessionsPage() {
 
             {!loading && others.length === 0 && sessions.length > 0 && (
               <div className="sessions-empty">
-                <p className="sessions-empty-title">No other active sessions</p>
-                <p>Only this device is signed in to your store right now.</p>
+                <p className="sessions-empty-title">{t('No other active sessions')}</p>
+                <p>{t('Only this device is signed in to your store right now.')}</p>
               </div>
             )}
 
             {others.length > 0 && (
               <button type="button" className="auth-submit sessions-logout-all" disabled={busy}
-                onClick={() => setConfirm({ type: 'all' })}>
-                Log out all other devices
-              </button>
+                onClick={() => setConfirm({ type: 'all' })}>{t('Log out all other devices')}</button>
             )}
-            <button type="button" className="auth-submit" disabled={busy} onClick={doLogout}>
-              Log out of this device
-            </button>
+            <button type="button" className="auth-submit" disabled={busy} onClick={doLogout}>{t('Log out of this device')}</button>
 
             <div className="auth-info-box sessions-info-box">
               <span className="forgot-info-icon" aria-hidden="true">i</span>
               <p>
-                <strong>Don&apos;t recognise a device?</strong> Revoke its
-                session and change your password straight away to keep your
-                storefront secure.
-              </p>
+                <strong>{t("Don't recognise a device?")}</strong>{t('Revoke its session and change your password straight away to keep your storefront secure.')}</p>
             </div>
             <p className="auth-footer">
               Need help? <a href="mailto:support@atrio.pk">support@atrio.pk</a>
@@ -222,20 +210,22 @@ export default function ActiveSessionsPage() {
             aria-labelledby="sessions-modal-title" onClick={(e) => e.stopPropagation()}>
             <h2 id="sessions-modal-title">
               {confirm.type === 'all'
-                ? 'Log out all other devices?'
-                : `Revoke ${confirm.label} session?`}
+                ? t('Log out all other devices?')
+                : language === 'ur'
+                  ? `${confirm.label}: ${t('Revoke this session?')}`
+                  : `Revoke ${confirm.label} session?`}
             </h2>
             <p>
-              {confirm.type === 'all'
+              {t(confirm.type === 'all'
                 ? 'Every other device will be signed out of your Atrio store immediately. This device will stay signed in.'
-                : 'This device will be signed out of your Atrio store immediately and will need to log in again.'}
+                : 'This device will be signed out of your Atrio store immediately and will need to log in again.')}
             </p>
             <div className="sessions-modal-actions">
               <button type="button" className="sessions-modal-cancel" disabled={busy}
-                onClick={() => setConfirm(null)}>Cancel</button>
+                onClick={() => setConfirm(null)}>{t('Cancel')}</button>
               <button type="button" className="sessions-modal-confirm" disabled={busy}
                 onClick={() => (confirm.type === 'all' ? doLogoutAll() : doRevoke(confirm.session))}>
-                {busy ? 'Working…' : confirm.type === 'all' ? 'Log out all' : 'Revoke session'}
+                {t(busy ? 'Working…' : confirm.type === 'all' ? 'Log out all' : 'Revoke session')}
               </button>
             </div>
           </div>

@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import useLanguage, { setLanguage } from '../i18n/useLanguage.js';
 
 // Three vertical dots (language switcher) as approved in Figma.
 // Clicking opens a small dropdown: English / Urdu.
 export default function LanguageDots({ thin = false }) {
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState(() => {
-    try { return window.localStorage.getItem('atrio-language') || 'en'; }
-    catch { return 'en'; }
-  });
+  const { language } = useLanguage();
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -21,8 +19,6 @@ export default function LanguageDots({ thin = false }) {
   function choose(lang) {
     setLanguage(lang);
     setOpen(false);
-    try { window.localStorage.setItem('atrio-language', lang); } catch { /* ignore */ }
-    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
   }
 
   return (

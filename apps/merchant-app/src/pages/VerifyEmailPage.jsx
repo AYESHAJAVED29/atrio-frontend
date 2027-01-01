@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiFetch, resendVerification } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -24,6 +25,7 @@ export default function VerifyEmailPage() {
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const attempted = useRef(false);
 
   useEffect(() => {
@@ -63,42 +65,37 @@ export default function VerifyEmailPage() {
         : 'Enter your email address and we will send you a new verification link.';
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">{title}</h1>
-            <p className="auth-subtitle">{subtitle}</p>
+            <h1 className="auth-title">{t(title)}</h1>
+            <p className="auth-subtitle">{t(subtitle)}</p>
             {state === 'success' && (
-              <p className="auth-success" role="status">Email verified successfully.</p>
+              <p className="auth-success" role="status">{t('Email verified successfully.')}</p>
             )}
             {state === 'failed' && (
-              <p className="auth-submit-error" role="alert">
-                We could not verify your email with that link.
-              </p>
+              <p className="auth-submit-error" role="alert">{t('We could not verify your email with that link.')}</p>
             )}
             {state !== 'success' && state !== 'checking' && (
               <form className="auth-form" onSubmit={onResend} noValidate>
                 <div className={`auth-field${emailError ? ' has-error' : ''}`}>
-                  <label htmlFor="resend-email">Email</label>
+                  <label htmlFor="resend-email">{t('Email')}</label>
                   <input id="resend-email" type="email" autoComplete="email"
                     value={email} onChange={(e) => setEmail(e.target.value)} />
                   {emailError && <p className="auth-error" role="alert">{emailError}</p>}
                 </div>
                 {resent && (
-                  <p className="auth-success" role="status">
-                    If an unverified account exists for that email, a new
-                    verification link has been sent.
-                  </p>
+                  <p className="auth-success" role="status">{t('If an unverified account exists for that email, a new verification link has been sent.')}</p>
                 )}
                 <button className="auth-submit" type="submit" disabled={resending}>
-                  {resending ? 'Sending…' : 'Resend verification email'}
+                  {t(resending ? 'Sending…' : 'Resend verification email')}
                 </button>
               </form>
             )}
             <p className="auth-footer">
-              <Link to="/login">Go to log in</Link>
+              <Link to="/login">{t('Go to log in')}</Link>
             </p>
           </section>
           <AuthBrandPanel variant="secure" />

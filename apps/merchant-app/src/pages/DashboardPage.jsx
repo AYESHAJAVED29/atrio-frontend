@@ -1,4 +1,5 @@
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { getStoredUser, logout } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -10,6 +11,7 @@ import './AuthPages.css';
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const user = getStoredUser();
 
   async function onLogout() {
@@ -18,25 +20,21 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <p className="auth-eyebrow">DASHBOARD</p>
-            <h1 className="auth-title">Welcome{user?.name ? `, ${user.name}` : ''}</h1>
+            <p className="auth-eyebrow">{t('DASHBOARD')}</p>
+            <h1 className="auth-title">{t('Welcome')}{user?.name ? `, ${user.name}` : ''}</h1>
             <p className="auth-subtitle">
-              {user?.email ? `Signed in as ${user.email}. ` : ''}
-              Manage your store from here.
+              {user?.email ? `${t('Signed in as')} ${user.email}. ` : ''}
+              {t('Manage your store from here.')}
             </p>
             <div className="auth-form">
               <Link className="auth-submit" to="/active-sessions"
-                style={{ textDecoration: 'none', textAlign: 'center' }}>
-                Active sessions
-              </Link>
-              <button type="button" className="auth-submit" onClick={onLogout}>
-                Log out
-              </button>
+                style={{ textDecoration: 'none', textAlign: 'center' }}>{t('Active sessions')}</Link>
+              <button type="button" className="auth-submit" onClick={onLogout}>{t('Log out')}</button>
             </div>
           </section>
           <AuthBrandPanel variant="secure" />
