@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
@@ -17,6 +18,7 @@ export default function ForgotPasswordPage() {
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -52,23 +54,18 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page forgot-page" data-theme={theme}>
+    <div className="auth-page forgot-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <Link className="auth-back-link" to="/login">
-              ‹ Back to login
-            </Link>
-            <p className="auth-eyebrow">ACCOUNT RECOVERY</p>
-            <h1 className="auth-title">Reset your password</h1>
-            <p className="auth-subtitle">
-              Enter the email address associated with your Atrio store and
-              we&apos;ll send you a secure reset link.
-            </p>
+            <Link className="auth-back-link" to="/login">{t('‹ Back to login')}</Link>
+            <p className="auth-eyebrow">{t('ACCOUNT RECOVERY')}</p>
+            <h1 className="auth-title">{t('Reset your password')}</h1>
+            <p className="auth-subtitle">{t("Enter the email address associated with your Atrio store and we'll send you a secure reset link.")}</p>
             <form className="auth-form" onSubmit={onSubmit} noValidate>
               <div className={`auth-field${error ? ' has-error' : ''}`}>
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('Email')}</label>
                 <input
                   id="email"
                   type="email"
@@ -79,18 +76,18 @@ export default function ForgotPasswordPage() {
                 />
                 {error && (
                   <p className="auth-error" role="alert">
-                    {error}
+                    {t(error)}
                   </p>
                 )}
               </div>
               {success && (
                 <p className="auth-success forgot-success" role="status">
-                  {success}
+                  {t(success)}
                 </p>
               )}
               {submitError && (
                 <p className="auth-submit-error" role="alert">
-                  {submitError}
+                  {t(submitError)}
                 </p>
               )}
               <button
@@ -98,21 +95,14 @@ export default function ForgotPasswordPage() {
                 type="submit"
                 disabled={submitting}
               >
-                {submitting ? 'Sending…' : 'Send reset link'}
+                {t(submitting ? 'Sending…' : 'Send reset link')}
               </button>
             </form>
             <div className="auth-info-box forgot-info-box">
-              <span className="forgot-info-icon" aria-hidden="true">
-                i
-              </span>
-              <p>
-                <strong>Didn&apos;t receive an email?</strong> Check your spam
-                folder or verify you used the email registered with your
-                storefront.
-              </p>
+              <p>{t("Didn't receive an email?")} {t('Check your spam folder or verify you used the email registered with your storefront.')}</p>
             </div>
             <p className="auth-footer">
-              Remembered your password? <Link to="/login">Log in</Link>
+              Remembered your password? <Link to="/login">{t('Log in')}</Link>
             </p>
           </section>
           <AuthBrandPanel />

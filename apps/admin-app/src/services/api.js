@@ -218,3 +218,15 @@ export function revokeInvite(id) {
     method: 'DELETE',
   });
 }
+
+// GET /api/admin/support/accounts -> { accounts: [{ id, name, email,
+// twoFactorEnabled, createdAt, deactivatedAt }] } (super_admin only)
+export function listSupportAccounts() {
+  return apiFetch('/api/admin/support/accounts');
+}
+// POST /api/admin/support/accounts/:id/deactivate ends the account's sessions.
+export function deactivateSupportAccount(id) {
+  return apiFetch(`/api/admin/support/accounts/${encodeURIComponent(id)}/deactivate`, {
+    method: 'POST', body: '{}',
+  });
+}

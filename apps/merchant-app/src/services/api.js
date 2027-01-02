@@ -30,17 +30,27 @@ const NO_REFRESH = [
   '/api/auth/reset-password', '/api/auth/verify-email',
 ];
 
+export const NETWORK_ERROR_MESSAGE =
+  'We cannot reach Atrio right now. Check your connection and try again.';
+
 async function rawFetch(path, options = {}) {
   const token = getAccessToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    credentials: 'include',
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'include',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    const error = new Error(NETWORK_ERROR_MESSAGE);
+    error.code = 'NETWORK_ERROR';
+    throw error;
+  }
   const data = await res.json().catch(() => ({}));
   return { res, data };
 }
@@ -58,20 +68,34 @@ function toError(res, data) {
 }
 
 let refreshInFlight = null;
-// Rotating refresh: replace stored tokens; single-flight so parallel 401s
-// share one refresh (the presented refresh token is single-use).
+
+async function rotate(presented) {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) throw new Error('No refresh token');
+  // Another tab renewed the session while this one waited: nothing to do.
+  if (refreshToken !== presented) return {};
+  const { res, data } = await rawFetch('/api/auth/refresh', {
+    method: 'POST', body: JSON.stringify({ refreshToken }),
+  });
+  if (!res.ok) {
+    // 409 means another request is renewing this session right now.
+    if (res.status !== 409 && getRefreshToken() === refreshToken) clearTokens();
+    throw toError(res, data);
+  }
+  storeTokens(data);
+  return data;
+}
+
+// Rotating refresh: replace stored tokens. Single-flight within a tab, and a
+// browser lock across tabs, because the presented refresh token is single-use.
 export function refreshAccessToken() {
   if (!refreshInFlight) {
-    refreshInFlight = (async () => {
-      const refreshToken = getRefreshToken();
-      if (!refreshToken) throw new Error('No refresh token');
-      const { res, data } = await rawFetch('/api/auth/refresh', {
-        method: 'POST', body: JSON.stringify({ refreshToken }),
-      });
-      if (!res.ok) { clearTokens(); throw toError(res, data); }
-      storeTokens(data);
-      return data;
-    })().finally(() => { refreshInFlight = null; });
+    const presented = getRefreshToken();
+    const run = () => rotate(presented);
+    refreshInFlight = (navigator.locks
+      ? navigator.locks.request('atrio-refresh', run)
+      : run()
+    ).finally(() => { refreshInFlight = null; });
   }
   return refreshInFlight;
 }

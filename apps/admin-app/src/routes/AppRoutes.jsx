@@ -25,6 +25,8 @@ export default function AppRoutes() {
       <Route path="/setup-2fa/code" element={<EnterSetupCodePage />} />
       <Route path="/recovery-codes" element={<RecoveryCodesPage />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
+      {/* The invitation email links to this path. */}
+      <Route path="/support/accept-invite" element={<AcceptInvitePage />} />
       <Route path="/welcome" element={<SupportWelcomePage />} />
       <Route path="/invite" element={<ProtectedRoute><InvitePage /></ProtectedRoute>} />
       <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />

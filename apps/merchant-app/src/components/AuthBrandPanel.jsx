@@ -1,4 +1,5 @@
 import Logo from './Logo.jsx';
+import useLanguage from '../i18n/useLanguage.js';
 
 const FEATURES = [
   'Set up your store with AI assistance',
@@ -17,16 +18,17 @@ function CheckIcon() {
 
 // Right-hand brand panel, exactly as in the finalized Figma auth screens.
 export default function AuthBrandPanel() {
+  const { t } = useLanguage();
   return (
     <aside className="auth-brand" aria-label="About Atrio">
       <div className="auth-brand-logo"><Logo /></div>
       <div className="auth-brand-copy">
         <p className="auth-brand-heading">
-          Your store. Your brand. Online in minutes.
+          {t('Your store. Your brand. Online in minutes.')}
         </p>
         <ul className="auth-brand-features">
           {FEATURES.map((feature) => (
-            <li key={feature}><CheckIcon /><span>{feature}</span></li>
+            <li key={feature}><CheckIcon /><span>{t(feature)}</span></li>
           ))}
         </ul>
       </div>

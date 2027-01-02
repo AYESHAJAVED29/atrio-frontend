@@ -1,38 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useSearchParams } from 'react-router-dom';
-import { apiFetch, resendVerification } from '../services/api.js';
+import { resendVerification } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import './AuthPages.css';
 
-// Landing page for email verification: backend redirects browser clicks to
-// ?verified=1 (success) / ?verified=0 (failure). A ?token= link is also
-// honoured by calling GET /api/auth/verify-email directly. Includes the
-// resend-verification form (POST /api/auth/resend-verification { email },
-// always a generic 200 so it never leaks account existence).
+// Resend-verification form (POST /api/auth/resend-verification { email },
+// always a generic 200 so it never leaks account existence). The emailed link
+// itself goes to the backend, which redirects to /login?verified=1 or 0.
 export default function VerifyEmailPage() {
   const [params] = useSearchParams();
-  const verified = params.get('verified');
-  const token = params.get('token');
-  const [state, setState] = useState(
-    verified === '1' ? 'success' : verified === '0' ? 'failed' : token ? 'checking' : 'idle'
-  );
   const [email, setEmail] = useState(params.get('email') || '');
   const [emailError, setEmailError] = useState('');
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const attempted = useRef(false);
-
-  useEffect(() => {
-    if (!token || attempted.current) return;
-    attempted.current = true;
-    apiFetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
-      .then(() => setState('success'))
-      .catch(() => setState('failed'));
-  }, [token]);
+  const { t, dir, language } = useLanguage();
 
   async function onResend(e) {
     e.preventDefault();
@@ -51,54 +37,32 @@ export default function VerifyEmailPage() {
     } finally { setResending(false); }
   }
 
-  const title = state === 'success' ? 'Email verified'
-    : state === 'failed' ? 'Verification failed'
-    : state === 'checking' ? 'Verifying your email…' : 'Verify your email';
-  const subtitle = state === 'success'
-    ? 'Your email address has been verified. You can now log in to your store.'
-    : state === 'failed'
-      ? 'This verification link is invalid or has expired. Request a new one below.'
-      : state === 'checking'
-        ? 'Please wait while we confirm your verification link.'
-        : 'Enter your email address and we will send you a new verification link.';
-
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">{title}</h1>
-            <p className="auth-subtitle">{subtitle}</p>
-            {state === 'success' && (
-              <p className="auth-success" role="status">Email verified successfully.</p>
-            )}
-            {state === 'failed' && (
-              <p className="auth-submit-error" role="alert">
-                We could not verify your email with that link.
-              </p>
-            )}
-            {state !== 'success' && state !== 'checking' && (
-              <form className="auth-form" onSubmit={onResend} noValidate>
-                <div className={`auth-field${emailError ? ' has-error' : ''}`}>
-                  <label htmlFor="resend-email">Email</label>
-                  <input id="resend-email" type="email" autoComplete="email"
-                    value={email} onChange={(e) => setEmail(e.target.value)} />
-                  {emailError && <p className="auth-error" role="alert">{emailError}</p>}
-                </div>
-                {resent && (
-                  <p className="auth-success" role="status">
-                    If an unverified account exists for that email, a new
-                    verification link has been sent.
-                  </p>
-                )}
-                <button className="auth-submit" type="submit" disabled={resending}>
-                  {resending ? 'Sending…' : 'Resend verification email'}
-                </button>
-              </form>
-            )}
+            <Link className="auth-back-link" to="/login">{t('‹ Back to login')}</Link>
+            <p className="auth-eyebrow">{t('EMAIL VERIFICATION')}</p>
+            <h1 className="auth-title">{t('Verify your email')}</h1>
+            <p className="auth-subtitle">{t('Enter your email address and we will send you a new verification link.')}</p>
+            <form className="auth-form" onSubmit={onResend} noValidate>
+              <div className={`auth-field${emailError ? ' has-error' : ''}`}>
+                <label htmlFor="resend-email">{t('Email')}</label>
+                <input id="resend-email" type="email" autoComplete="email" placeholder="you@example.com"
+                  value={email} onChange={(e) => setEmail(e.target.value)} />
+                {emailError && <p className="auth-error" role="alert">{t(emailError)}</p>}
+              </div>
+              {resent && (
+                <p className="auth-success" role="status">{t('If an unverified account exists for that email, a new verification link has been sent.')}</p>
+              )}
+              <button className="auth-submit" type="submit" disabled={resending}>
+                {t(resending ? 'Sending…' : 'Resend verification email')}
+              </button>
+            </form>
             <p className="auth-footer">
-              <Link to="/login">Go to log in</Link>
+              <Link to="/login">{t('Go to log in')}</Link>
             </p>
           </section>
           <AuthBrandPanel variant="secure" />

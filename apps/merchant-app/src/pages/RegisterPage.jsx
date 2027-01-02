@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch, API_BASE_URL } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import eyeOffIcon from '../assets/eye-off-icon.svg';
 import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
@@ -23,6 +25,7 @@ export default function RegisterPage() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -82,21 +85,20 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">Create your account</h1>
-            <p className="auth-subtitle">
-              Start building your store with Atrio.
-            </p>
+            <h1 className="auth-title">{t('Create your account')}</h1>
+            <p className="auth-subtitle">{t('Start building your store with Atrio.')}</p>
             <form className="auth-form" onSubmit={onSubmit} noValidate>
               <div className={`auth-field${errors.name ? ' has-error' : ''}`}>
-                <label htmlFor="name">Full name</label>
+                <label htmlFor="name">{t('Full name')}</label>
                 <input
                   id="name"
                   type="text"
+                  maxLength={100}
                   value={form.name}
                   onChange={set('name')}
                   autoComplete="name"
@@ -104,12 +106,12 @@ export default function RegisterPage() {
                 />
                 {errors.name && (
                   <p className="auth-error" role="alert">
-                    {errors.name}
+                    {t(errors.name)}
                   </p>
                 )}
               </div>
               <div className={`auth-field${errors.email ? ' has-error' : ''}`}>
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('Email')}</label>
                 <input
                   id="email"
                   type="email"
@@ -120,12 +122,12 @@ export default function RegisterPage() {
                 />
                 {errors.email && (
                   <p className="auth-error" role="alert">
-                    {errors.email}
+                    {t(errors.email)}
                   </p>
                 )}
               </div>
               <div className={`auth-field${errors.password ? ' has-error' : ''}`}>
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">{t('Password')}</label>
                 <div className="auth-input-wrap">
                   <input
                     id="password"
@@ -133,7 +135,6 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={set('password')}
                     autoComplete="new-password"
-                    aria-describedby="password-hint"
                     placeholder=""
                   />
                   <button
@@ -144,20 +145,17 @@ export default function RegisterPage() {
                       showPassword ? 'Hide password' : 'Show password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
-                <p className="auth-hint" id="password-hint">
-                  At least 10 characters.
-                </p>
                 {errors.password && (
                   <p className="auth-error" role="alert">
-                    {errors.password}
+                    {t(errors.password)}
                   </p>
                 )}
               </div>
               <div className={`auth-field${errors.confirmPassword ? ' has-error' : ''}`}>
-                <label htmlFor="confirmPassword">Confirm password</label>
+                <label htmlFor="confirmPassword">{t('Confirm password')}</label>
                 <div className="auth-input-wrap">
                   <input
                     id="confirmPassword"
@@ -177,12 +175,12 @@ export default function RegisterPage() {
                         : 'Show confirm password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showConfirmPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
                 {errors.confirmPassword && (
                   <p className="auth-error" role="alert">
-                    {errors.confirmPassword}
+                    {t(errors.confirmPassword)}
                   </p>
                 )}
               </div>
@@ -194,18 +192,23 @@ export default function RegisterPage() {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                   />
                   <span>
-I agree to the Terms of Service and Privacy Policy
+{/* Urdu follows the Figma sentence, which puts "I agree" at the end. */}
+                    {language === 'ur' ? 'میں' : 'I agree to the'}{' '}
+                    <Link to="/terms" target="_blank">{t('Terms of Service')}</Link>{' '}
+                    {language === 'ur' ? 'اور' : 'and'}{' '}
+                    <Link to="/privacy" target="_blank">{t('Privacy Policy')}</Link>
+                    {language === 'ur' ? ' سے متفق ہوں' : ''}
                   </span>
                 </label>
                 {errors.terms && (
                   <p className="auth-error" role="alert">
-                    {errors.terms}
+                    {t(errors.terms)}
                   </p>
                 )}
               </div>
               {submitError && (
                 <p className="auth-submit-error" role="alert">
-                  {submitError}
+                  {t(submitError)}
                 </p>
               )}
               <button
@@ -213,22 +216,20 @@ I agree to the Terms of Service and Privacy Policy
                 type="submit"
                 disabled={submitting}
               >
-                {submitting ? 'Creating account…' : 'Create account'}
+                {t(submitting ? 'Creating account…' : 'Create account')}
               </button>
               <div className="auth-divider" aria-hidden="true">
-                <span>Or continue with</span>
+                <span>{t('Or continue with')}</span>
               </div>
               <button
                 type="button"
                 className="auth-google-button"
                 onClick={handleGoogleRegister}
               >
-                <img src={googleIcon} alt="" width="18" height="18" />
-                Login with Google
-              </button>
+                <img src={googleIcon} alt="" width="18" height="18" />{t('Login with Google')}</button>
             </form>
             <p className="auth-footer">
-              Already have an account? <Link to="/login">Log in</Link>
+              Already have an account? <Link to="/login">{t('Log in')}</Link>
             </p>
           </section>
           <AuthBrandPanel />

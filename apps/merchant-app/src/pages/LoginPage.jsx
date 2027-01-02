@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme.js';
+import useLanguage from '../i18n/useLanguage.js';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch, storeTokens, API_BASE_URL } from '../services/api.js';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import eyeOffIcon from '../assets/eye-off-icon.svg';
 import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
@@ -21,6 +23,7 @@ export default function LoginPage() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t, dir, language } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
@@ -63,39 +66,33 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page" data-theme={theme}>
+    <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">Welcome back</h1>
-            <p className="auth-subtitle">
-              Sign in to manage your store, products and orders.
-            </p>
+            <h1 className="auth-title">{t('Welcome back')}</h1>
+            <p className="auth-subtitle">{t('Sign in to manage your store, products and orders.')}</p>
             {verified === '1' && (
-              <p className="auth-success" role="status">
-                Email verified. Please log in.
-              </p>
+              <p className="auth-success" role="status">{t('Email verified. Please log in.')}</p>
             )}
             {verified === '0' && (
-              <p className="auth-submit-error" role="alert">
-                That verification link was invalid or expired.{' '}
-                <Link to="/verify-email">Resend verification email</Link>
+              <p className="auth-submit-error" role="alert">{t('That verification link was invalid or expired.')}{' '}
+                <Link to="/verify-email">{t('Resend verification email')}</Link>
               </p>
+            )}
+            {searchParams.get('registered') === 'google' && (
+              <p className="auth-success" role="status">{t('Account created with Google. Please log in with Google.')}</p>
             )}
             {location.state?.passwordReset && (
-              <p className="auth-success">
-                Password reset. Please log in with your new password.
-              </p>
+              <p className="auth-success">{t('Password reset. Please log in with your new password.')}</p>
             )}
             {location.state?.registered && (
-              <p className="auth-success">
-                Account created. Please verify your email, then log in.
-              </p>
+              <p className="auth-success">{t('Account created. Please verify your email, then log in.')}</p>
             )}
             <form className="auth-form" onSubmit={onSubmit} noValidate>
               <div className={`auth-field${errors.email ? ' has-error' : ''}`}>
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t('Email')}</label>
                 <input
                   id="email"
                   type="email"
@@ -106,16 +103,14 @@ export default function LoginPage() {
                 />
                 {typeof errors.email === 'string' && (
                   <p className="auth-error" role="alert">
-                    {errors.email}
+                    {t(errors.email)}
                   </p>
                 )}
               </div>
               <div className={`auth-field${errors.password ? ' has-error' : ''}`}>
                 <div className="auth-label-row">
-                  <label htmlFor="password">Password</label>
-                  <Link className="auth-forgot-link" to="/forgot-password">
-                    Forgot password?
-                  </Link>
+                  <label htmlFor="password">{t('Password')}</label>
+                  <Link className="auth-forgot-link" to="/forgot-password">{t('Forgot password?')}</Link>
                 </div>
                 <div className="auth-input-wrap">
                   <input
@@ -134,18 +129,18 @@ export default function LoginPage() {
                       showPassword ? 'Hide password' : 'Show password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
                 {typeof errors.password === 'string' && (
                   <p className="auth-error" role="alert">
-                    {errors.password}
+                    {t(errors.password)}
                   </p>
                 )}
               </div>
               {submitError && (
                 <p className="auth-submit-error" role="alert">
-                  {submitError}
+                  {t(submitError)}
                 </p>
               )}
               <button
@@ -153,27 +148,23 @@ export default function LoginPage() {
                 type="submit"
                 disabled={submitting}
               >
-                {submitting ? 'Logging in…' : 'Log in'}
+                {t(submitting ? 'Logging in…' : 'Log in')}
               </button>
               <div className="auth-divider" aria-hidden="true">
-                <span>Or continue with</span>
+                <span>{t('Or continue with')}</span>
               </div>
               <button
                 type="button"
                 className="auth-google-button"
                 onClick={handleGoogleLogin}
               >
-                <img src={googleIcon} alt="" width="18" height="18" />
-                Login with Google
-              </button>
+                <img src={googleIcon} alt="" width="18" height="18" />{t('Login with Google')}</button>
             </form>
-            <p className="auth-footer">
-              Didn&apos;t get the verification email?{' '}
-              <Link to="/verify-email">Resend it</Link>
+            <p className="auth-footer">{t("Didn't get the verification email?")}{' '}
+              <Link to="/verify-email">{t('Resend it')}</Link>
             </p>
-            <p className="auth-footer">
-              New to Atrio?{' '}
-              <Link to="/register">Create your store account</Link>
+            <p className="auth-footer">{t('New to Atrio?')}{' '}
+              <Link to="/register">{t('Create your store account')}</Link>
             </p>
           </section>
           <AuthBrandPanel />
