@@ -7,6 +7,7 @@ import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import eyeOffIcon from '../assets/eye-off-icon.svg';
 import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
@@ -128,7 +129,7 @@ export default function LoginPage() {
                       showPassword ? 'Hide password' : 'Show password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
                 {typeof errors.password === 'string' && (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import PageLoader from '../components/PageLoader.jsx';
 import { apiFetch, clearTokens, getAccessToken, getRefreshToken } from '../services/api.js';
 
 // A stored token is not proof of a session, so ask the server before showing a
@@ -30,5 +31,5 @@ export default function ProtectedRoute({ children }) {
   if (!hasToken || state === 'denied') {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
-  return state === 'ok' ? children : null;
+  return state === 'ok' ? children : <PageLoader />;
 }

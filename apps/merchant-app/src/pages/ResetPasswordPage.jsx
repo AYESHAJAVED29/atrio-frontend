@@ -7,6 +7,7 @@ import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import eyeOffIcon from '../assets/eye-off-icon.svg';
 import './AuthPages.css';
 
 // S1-30 / RA-06 (AAECSB-16): set a new password from the emailed,
@@ -69,7 +70,7 @@ export default function ResetPasswordPage() {
     }
   }
 
-  const passwordField = (id, label, field, show, setShow, placeholder) => (
+  const passwordField = (id, label, field, show, setShow) => (
     <div className="auth-field">
       <label htmlFor={id}>{t(label)}</label>
       <div className="auth-input-wrap">
@@ -79,7 +80,6 @@ export default function ResetPasswordPage() {
           value={form[field]}
           onChange={set(field)}
           autoComplete="new-password"
-          placeholder={t(placeholder)}
         />
         <button
           type="button"
@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
           onClick={() => setShow(!show)}
           aria-label={t(show ? 'Hide password' : 'Show password')}
         >
-          <img src={eyeIcon} alt="" width="16" height="16" />
+          <img src={show ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
         </button>
       </div>
       {errors[field] && (
@@ -104,10 +104,10 @@ export default function ResetPasswordPage() {
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <Link className="auth-back-link" to="/login">{t('← Back to login')}</Link>
+            <Link className="auth-back-link" to="/login">{t('‹ Back to login')}</Link>
             <p className="auth-eyebrow">{t('ACCOUNT RECOVERY')}</p>
             <h1 className="auth-title">{t('Set a new password')}</h1>
-            <p className="auth-subtitle">{t('Choose a strong new password for your Atrio store account.')}</p>
+            <p className="auth-subtitle">{t('Choose a new password for your Atrio account.')}</p>
             {!token && (
               <p className="auth-submit-error" role="alert">{t('This reset link is invalid or has expired. Please request a new one.')}</p>
             )}
@@ -117,8 +117,7 @@ export default function ResetPasswordPage() {
                 'New Password',
                 'newPassword',
                 showPassword,
-                setShowPassword,
-                'Create a strong password'
+                setShowPassword
               )}
               <p className="auth-hint">{t('At least 10 characters.')}</p>
               {passwordField(
@@ -126,8 +125,7 @@ export default function ResetPasswordPage() {
                 'Confirm Password',
                 'confirmPassword',
                 showConfirmPassword,
-                setShowConfirmPassword,
-                'Repeat your password'
+                setShowConfirmPassword
               )}
               {submitError && (
                 <p className="auth-submit-error" role="alert">

@@ -3,6 +3,7 @@ import useTheme from '../hooks/useTheme.js';
 import useLanguage from '../i18n/useLanguage.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { exchangeGoogleCode, storeTokens } from '../services/api.js';
+import PageLoader from '../components/PageLoader.jsx';
 import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -53,22 +54,23 @@ export default function GoogleCallbackPage() {
       });
   }, [params, navigate]);
 
+  // While Google sign-in is finishing there is only the blank loading screen.
+  if (!error) return <PageLoader />;
+
   return (
     <div className="auth-page" data-theme={theme} dir={dir} lang={language}>
       <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
       <main className="auth-main">
         <div className="auth-card">
           <section className="auth-form-panel">
-            <h1 className="auth-title">{t(error ? 'Google sign-in failed' : 'Signing you in…')}</h1>
+            <Link className="auth-back-link" to="/login">{t('‹ Back to login')}</Link>
+            <p className="auth-eyebrow">{t('GOOGLE SIGN-IN')}</p>
+            <h1 className="auth-title">{t('Google sign-in failed')}</h1>
             <p className="auth-subtitle">
-              {t(error || 'Please wait while we finish signing you in with Google.')}
+              {t("We couldn't sign you in with Google.")}
             </p>
-            {error && (
-              <>
-                <p className="auth-submit-error" role="alert">{error}</p>
-                <p className="auth-footer"><Link to="/login">{t('Back to log in')}</Link></p>
-              </>
-            )}
+            <p className="auth-submit-error" role="alert">{t(error)}</p>
+            <p className="auth-footer"><Link to="/login">{t('Back to log in')}</Link></p>
           </section>
           <AuthBrandPanel variant="secure" />
         </div>

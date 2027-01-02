@@ -7,6 +7,7 @@ import AuthBrandPanel from '../components/AuthBrandPanel.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import eyeIcon from '../assets/eye-icon.svg';
+import eyeOffIcon from '../assets/eye-off-icon.svg';
 import googleIcon from '../assets/google-icon.svg';
 import './AuthPages.css';
 
@@ -134,7 +135,6 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={set('password')}
                     autoComplete="new-password"
-                    aria-describedby="password-hint"
                     placeholder=""
                   />
                   <button
@@ -145,10 +145,9 @@ export default function RegisterPage() {
                       showPassword ? 'Hide password' : 'Show password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
-                <p className="auth-hint" id="password-hint">{t('At least 10 characters.')}</p>
                 {errors.password && (
                   <p className="auth-error" role="alert">
                     {t(errors.password)}
@@ -176,7 +175,7 @@ export default function RegisterPage() {
                         : 'Show confirm password'
                     }
                   >
-                    <img src={eyeIcon} alt="" width="16" height="16" />
+                    <img src={showConfirmPassword ? eyeOffIcon : eyeIcon} alt="" width="16" height="16" />
                   </button>
                 </div>
                 {errors.confirmPassword && (

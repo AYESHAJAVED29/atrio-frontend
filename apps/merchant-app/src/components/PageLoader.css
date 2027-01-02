@@ -1,0 +1,12 @@
+.page-loader { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--color-page-bg); }
+.page-loader-bar { position: relative; width: min(320px, 64vw); height: 6px; border-radius: 3px; background: #e6ecdd; }
+.page-loader[data-theme='dark'] .page-loader-bar { background: #2b322b; }
+.page-loader-runner { position: absolute; top: 0; left: 0; width: 30%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgb(95 125 99 / 15%), var(--color-brand)); animation: page-loader-run 1.4s linear infinite; }
+/* Only the mark of the logo rides on the front of the moving segment. */
+.page-loader-mark { position: absolute; right: 0; bottom: 10px; display: flex; }
+.page-loader-mark .atrio-logo > span { display: none; }
+.page-loader[dir='rtl'] .page-loader-runner { left: auto; right: 0; background: linear-gradient(270deg, rgb(95 125 99 / 15%), var(--color-brand)); animation-name: page-loader-run-rtl; }
+.page-loader[dir='rtl'] .page-loader-mark { right: auto; left: 0; }
+@keyframes page-loader-run { from { left: 0; } to { left: 70%; } }
+@keyframes page-loader-run-rtl { from { right: 0; } to { right: 70%; } }
+@media (prefers-reduced-motion: reduce) { .page-loader-runner { animation: none; } }

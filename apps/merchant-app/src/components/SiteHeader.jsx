@@ -37,6 +37,28 @@ export default function SiteHeader({ theme, onToggleTheme }) {
               {t(label)}
             </span>
           ))}
+          {/* Phones: the account actions live in the menu, as designed. */}
+          <div className="site-nav-actions">
+            {signedIn ? (
+              <>
+                <Link className="site-menu-secondary" to="/dashboard" onClick={() => setMenuOpen(false)}>
+                  {t('Dashboard')}
+                </Link>
+                <button type="button" className="site-menu-primary" onClick={onLogout}>
+                  {t('Log out')}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="site-menu-secondary" to="/login" onClick={() => setMenuOpen(false)}>
+                  {t('Log in')}
+                </Link>
+                <Link className="site-menu-primary" to="/register" onClick={() => setMenuOpen(false)}>
+                  {t('Get started')}
+                </Link>
+              </>
+            )}
+          </div>
         </nav>
         <div className="site-header-actions">
           <button
@@ -79,7 +101,7 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           <LanguageDots />
           <button
             type="button"
-            className="site-menu-toggle"
+            className={`site-menu-toggle${menuOpen ? ' is-open' : ''}`}
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}

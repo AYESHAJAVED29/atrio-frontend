@@ -99,11 +99,7 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
             <div className="auth-info-box forgot-info-box">
-              <span className="forgot-info-icon" aria-hidden="true">
-                i
-              </span>
-              <p>
-                <strong>{t("Didn't receive an email?")}</strong>{t('Check your spam folder or verify you used the email registered with your storefront.')}</p>
+              <p>{t("Didn't receive an email?")} {t('Check your spam folder or verify you used the email registered with your storefront.')}</p>
             </div>
             <p className="auth-footer">
               Remembered your password? <Link to="/login">{t('Log in')}</Link>
