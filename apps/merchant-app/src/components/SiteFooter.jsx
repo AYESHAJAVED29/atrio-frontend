@@ -31,24 +31,12 @@ const COLUMNS = [
   },
 ];
 
+// Only Sprint 1 pages are links. The other entries stay as designed.
 const LINK_TARGETS = {
-  Features: '/#features',
-  Pricing: '/pricing',
-  'Stores on Atrio': '/stores',
-  Blog: '/blog',
-  Changelog: '/changelog',
-  Guides: '/guides',
-  Help: '/help',
-  About: '/about',
-  Contact: '/contact',
   'Create your store': '/register',
   'Log in': '/login',
   'Privacy Policy': '/privacy',
   'Terms and Conditions': '/terms',
-  'Refund Policy': '/refund-policy',
-  'Shipping Policy': '/shipping-policy',
-  'Contact details': '/contact',
-  'Delete your data': '/delete-your-data',
 };
 
 // Multi-column footer from the Figma Auth screens design.
@@ -62,15 +50,9 @@ export default function SiteFooter() {
             <Logo />
           </Link>
           <div className="site-socials">
-            <Link to="/social" aria-label="Atrio on YouTube">
-              <img src={youtubeIcon} alt="" width="19" height="19" />
-            </Link>
-            <Link to="/social" aria-label="Atrio on Instagram">
-              <img src={instagramIcon} alt="" width="18" height="18" />
-            </Link>
-            <Link to="/social" aria-label="Atrio on TikTok">
-              <img src={tiktokIcon} alt="" width="18" height="18" />
-            </Link>
+            <img src={youtubeIcon} alt="" width="19" height="19" />
+            <img src={instagramIcon} alt="" width="18" height="18" />
+            <img src={tiktokIcon} alt="" width="18" height="18" />
           </div>
         </div>
         <div className="site-footer-columns">
@@ -80,7 +62,11 @@ export default function SiteFooter() {
               <ul>
                 {column.links.map((link) => (
                   <li key={link}>
-                    <Link to={LINK_TARGETS[link]}>{t(link)}</Link>
+                    {LINK_TARGETS[link] ? (
+                      <Link to={LINK_TARGETS[link]}>{t(link)}</Link>
+                    ) : (
+                      <span aria-disabled="true">{t(link)}</span>
+                    )}
                   </li>
                 ))}
               </ul>

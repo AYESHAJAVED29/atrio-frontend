@@ -7,14 +7,8 @@ import LanguageDots from './LanguageDots.jsx';
 import sunIcon from '../assets/sun-icon.svg';
 import moonIcon from '../assets/moon-icon.svg';
 
-const NAV_LINKS = [
-  { label: 'Features', to: '/#features' },
-  { label: 'Storefronts', to: '/#storefronts' },
-  { label: 'How it works', to: '/#how-it-works' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Help', to: '/help' },
-  { label: 'About', to: '/about' },
-];
+// Shown as designed, but not links: these pages are not part of Sprint 1.
+const NAV_LABELS = ['Features', 'Storefronts', 'How it works', 'Pricing', 'Help', 'About'];
 
 // Top navigation bar from the Figma Auth screens design.
 export default function SiteHeader({ theme, onToggleTheme }) {
@@ -38,14 +32,10 @@ export default function SiteHeader({ theme, onToggleTheme }) {
           className={`site-nav${menuOpen ? ' site-nav-open' : ''}`}
           aria-label="Primary"
         >
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              onClick={() => setMenuOpen(false)}
-            >
-              {t(link.label)}
-            </Link>
+          {NAV_LABELS.map((label) => (
+            <span key={label} aria-disabled="true">
+              {t(label)}
+            </span>
           ))}
         </nav>
         <div className="site-header-actions">

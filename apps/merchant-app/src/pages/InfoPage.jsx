@@ -6,7 +6,7 @@ import INFO_PAGES from './infoContent.js';
 import './AuthPages.css';
 import './InfoPage.css';
 
-// Legal and footer pages. The text lives in infoContent.js.
+// Terms and privacy pages. The text lives in infoContent.js.
 export default function InfoPage({ page }) {
   const { theme, toggleTheme } = useTheme();
   const content = INFO_PAGES[page];
@@ -24,7 +24,7 @@ export default function InfoPage({ page }) {
             </section>
           ))}
           <p>
-            <Link to="/">Back to home</Link>
+            <Link to="/login">Back to log in</Link>
           </p>
         </article>
       </main>
