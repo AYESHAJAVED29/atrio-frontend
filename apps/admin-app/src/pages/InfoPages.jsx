@@ -46,7 +46,10 @@ export function HomePage() {
     <AuthCard title="Welcome"
       subtitle={user?.email ? `Signed in as ${user.email}` : 'You are signed in.'}>
       <div className="auth-form">
-        <button className="btn" onClick={() => navigate('/invite')}>Invite support staff</button>
+        {/* RA-10: the role decides which functions are shown. */}
+        {user?.role === 'super_admin' ? (
+          <button className="btn" onClick={() => navigate('/invite')}>Invite support staff</button>
+        ) : null}
         <button className="btn btn-secondary"
           onClick={async () => { await adminLogout(); navigate('/login'); }}>Sign out</button>
       </div>
