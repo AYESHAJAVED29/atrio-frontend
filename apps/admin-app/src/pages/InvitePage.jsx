@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
+import SupportAccounts from '../components/SupportAccounts.jsx';
 import { getAdminUser, inviteSupportStaff, listPendingInvites, resendInvite, revokeInvite } from '../services/api.js';
 
 // S1-43: Invite support staff. POST /api/admin/support/invites { email }
@@ -202,6 +203,7 @@ export default function InvitePage() {
           </ul>
         )}
       </div>
+      <SupportAccounts />
     </AuthCard>
   );
 }
